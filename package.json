@@ -1,8 +1,8 @@
 {
-  "name": "qigou-ai-studio",
+  "name": "nestform-ai-design-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "栖构 AI 设计工坊：跨平台本地直连 AI 的设计工具",
+  "description": "Nestform AI Design Studio（栖构 AI 设计工坊）：跨平台 AI 辅助设计工具",
   "author": "",
   "engines": {
     "node": ">=22.12.0 <23 || >=24.0.0",
@@ -41,7 +41,7 @@
   },
   "build": {
     "appId": "com.cue.qigouaistudio",
-    "productName": "栖构 AI 设计工坊",
+    "productName": "Nestform AI Design Studio",
     "directories": {
       "output": "release"
     },
@@ -75,7 +75,7 @@
       "createStartMenuShortcut": true
     },
     "portable": {
-      "artifactName": "${productName}-${version}-便携版-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-portable-${arch}.${ext}"
     }
   }
 }

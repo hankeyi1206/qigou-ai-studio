@@ -4,29 +4,118 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f2">
-  <meta name="description" content="栖构 AI 设计工坊：从一句想法出发，先确认可编辑的设计方案，再生成、预览和迭代属于你的设计。">
-  <title>栖构 AI 设计工坊 · 让灵感有形</title>
+  <meta name="application-name" content="Nestform AI Design Studio">
+  <meta name="description" content="栖构 AI 设计工坊（Nestform AI Design Studio）：从一句想法出发，先确认可编辑的设计方案，再生成、预览和迭代属于你的设计。">
+  <meta property="og:site_name" content="Nestform AI Design Studio">
+  <meta property="og:title" content="栖构 AI 设计工坊 · Nestform AI Design Studio">
+  <meta property="og:description" content="从简体中文与英文起步，面向全球创作者持续建设的 AI 设计工坊。">
+  <title>栖构 AI 设计工坊 · Nestform AI Design Studio — 让灵感有形</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到主要内容</a>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到主要内容</a>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="栖构 AI 设计工坊首页"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>栖构<span class="brand-en">AI DESIGN STUDIO</span></span></a>
+    <a class="brand" href="#top" aria-label="栖构 AI 设计工坊首页" data-i18n-aria="brand.aria">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><span class="brand-word" data-i18n="brand.word">栖构</span><span class="brand-en" data-i18n="brand.caption">NESTFORM AI DESIGN STUDIO</span></span>
+    </a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航菜单"><span></span><span></span></button>
-    <nav id="site-nav" class="site-nav" aria-label="主导航"><a href="#workflow">创作流程</a><a href="#features">产品能力</a><a href="#privacy">隐私与安全</a><a class="nav-cta" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer">查看 GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav id="site-nav" class="site-nav" aria-label="主导航" data-i18n-aria="nav.aria">
+      <a href="#workflow" data-i18n="nav.workflow">创作流程</a>
+      <a href="#features" data-i18n="nav.features">产品能力</a>
+      <a href="#privacy" data-i18n="nav.privacy">隐私与安全</a>
+      <button class="language-toggle" id="language-toggle" type="button" aria-label="切换为英文">EN</button>
+      <a class="nav-cta" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.github">查看 GitHub</span> <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
   <main id="main">
     <section class="hero section-wrap" id="top">
-      <div class="hero-copy"><div class="kicker"><span class="kicker-dot"></span> 一套公开的中文设计工具</div><h1>让灵感有形，<br><em>让设计成形。</em></h1><p class="hero-lede">从一句自然语言开始。先看懂设计方案，再决定如何生成；在预览中继续打磨，把想法带到画布上。</p><div class="hero-actions"><a class="button button-dark" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer">探索项目 <span aria-hidden="true">↗</span></a><a class="text-link" href="#workflow">看看它如何工作 <span aria-hidden="true">↓</span></a></div><div class="hero-note"><span class="note-mark" aria-hidden="true">✳</span><span>AI 请求由应用直接发送至你配置的服务商<br><strong>没有项目后端，也不经过第三方代理。</strong></span></div></div>
-      <div class="hero-art" aria-label="设计工作台概念画面：方案卡片、颜色样本和网页预览" role="img"><div class="art-glow"></div><div class="float-label label-a"><span class="label-icon">01</span>先有方案</div><div class="float-label label-b"><span class="label-icon label-green">✦</span>再去创造</div><div class="design-board"><div class="board-top"><span class="tiny-brand"><b>q.</b> 栖构工作台</span><span class="board-dots"><i></i><i></i><i></i></span></div><div class="board-inner"><div class="board-meta">品牌主页 <span>· 概念预览</span></div><div class="board-title">留一点时间，<br><span>给一杯好咖啡。</span></div><div class="board-copy">慢一点，也能抵达喜欢的地方。<br>本周风味 · 日晒耶加雪菲</div><div class="board-button">探索本周豆单 <span>↗</span></div><div class="board-bottom"><span>01 / 03</span><div class="palette"><i></i><i></i><i></i><i></i></div><span>温暖 · 克制</span></div></div></div><div class="mini-card mini-plan"><div class="mini-head"><span>✳</span> 设计方案 <b>已确认</b></div><div class="mini-line long"></div><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-colors"><i></i><i></i><i></i></div></div><div class="mini-card mini-spark" aria-hidden="true">✳</div><div class="art-caption">从想法到作品 · 一步一步，由你决定</div></div>
+      <div class="hero-copy">
+        <div class="kicker"><span class="kicker-dot"></span><span data-i18n="hero.kicker">面向全球创作者持续建设的 AI 设计工坊</span></div>
+        <h1 data-i18n="hero.title">让灵感有形，<br><em>让设计成形。</em></h1>
+        <p class="hero-lede" data-i18n="hero.lede">从一句自然语言开始。先看懂设计方案，再决定如何生成；在预览中继续打磨，把想法带到画布上。</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer"><span data-i18n="hero.github">探索项目</span> <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#workflow"><span data-i18n="hero.workflow">看看它如何工作</span> <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-mark" aria-hidden="true">✳</span><span data-i18n="hero.note">AI 请求由应用直接发送至你配置的服务商<br><strong>没有项目后端，也不经过第三方代理。</strong></span></div>
+      </div>
+      <div class="hero-art" aria-label="设计工作台概念画面：方案卡片、颜色样本和网页预览" role="img" data-i18n-aria="art.aria">
+        <div class="art-glow"></div>
+        <div class="float-label label-a"><span class="label-icon">01</span><span data-i18n="art.plan">先有方案</span></div>
+        <div class="float-label label-b"><span class="label-icon label-green">✦</span><span data-i18n="art.create">再去创造</span></div>
+        <div class="design-board">
+          <div class="board-top"><span class="tiny-brand"><b>q.</b> <span data-i18n="art.boardBrand">栖构工作台</span></span><span class="board-dots"><i></i><i></i><i></i></span></div>
+          <div class="board-inner">
+            <div class="board-meta" data-i18n="art.boardMeta">品牌主页 <span>· 概念预览</span></div>
+            <div class="board-title" data-i18n="art.boardTitle">留一点时间，<br><span>给一杯好咖啡。</span></div>
+            <div class="board-copy" data-i18n="art.boardCopy">慢一点，也能抵达喜欢的地方。<br>本周风味 · 日晒耶加雪菲</div>
+            <div class="board-button"><span data-i18n="art.boardButton">探索本周豆单</span><span aria-hidden="true">↗</span></div>
+            <div class="board-bottom"><span>01 / 03</span><div class="palette"><i></i><i></i><i></i><i></i></div><span data-i18n="art.tone">温暖 · 克制</span></div>
+          </div>
+        </div>
+        <div class="mini-card mini-plan"><div class="mini-head"><span>✳</span><span data-i18n="art.miniPlan">设计方案</span><b data-i18n="art.confirmed">已确认</b></div><div class="mini-line long"></div><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-colors"><i></i><i></i><i></i></div></div>
+        <div class="mini-card mini-spark" aria-hidden="true">✳</div>
+        <div class="art-caption" data-i18n="art.caption">从想法到作品 · 一步一步，由你决定</div>
+      </div>
     </section>
-    <section class="manifesto"><div class="section-wrap manifesto-inner"><span class="section-index">设计，不该从黑箱开始。</span><p>先把方向说清楚，<br class="mobile-break">再让每一步创作<strong>都在你手里。</strong></p><span class="manifesto-aside">可编辑 · 可预览 · 可回退</span></div></section>
-    <section class="workflow section-wrap" id="workflow"><div class="section-heading"><div><span class="eyebrow">A CLEAR CREATIVE PROCESS</span><h2>每一步，都看得见。</h2></div><p>不是一句提示词之后的黑箱。<br>从构想到成稿，你始终知道接下来会发生什么。</p></div><div class="steps"><article class="step-card"><div class="step-top"><span>01 / 描述</span><span class="step-symbol">↗</span></div><h3>说出你的想法</h3><p>写下目标、场景和重点。选择网页、App 界面、海报等设计类型，以及你喜欢的视觉风格。</p><div class="step-visual prompt-visual"><span class="visual-label">你的设计需求</span><div class="prompt-quote">“为一间独立咖啡馆，设计温暖、克制的品牌主页……”</div><div class="tag-row"><span>网页</span><span>温暖自然</span><span>＋</span></div></div></article><article class="step-card featured-step"><div class="step-top"><span>02 / 确认</span><span class="step-symbol">✳</span></div><h3>先审阅设计方案</h3><p>AI 先给出可编辑的 JSON 方案。检查配色、字体、布局和元素清单，确认之后才生成设计稿。</p><div class="step-visual plan-visual"><div class="plan-title"><span>方案提案</span><b>待你确认</b></div><div class="plan-row"><span>色彩</span><span class="swatches"><i></i><i></i><i></i></span></div><div class="plan-row"><span>布局</span><span>留白 · 编辑式</span></div><div class="plan-row"><span>氛围</span><span>温暖、安静</span></div><div class="confirm-line">确认方案并生成 <span>→</span></div></div></article><article class="step-card"><div class="step-top"><span>03 / 打磨</span><span class="step-symbol">⌁</span></div><h3>预览、修改、再导出</h3><p>桌面或手机尺寸预览。用自然语言继续修改，在版本历史中回看或回退，最后导出设计稿。</p><div class="step-visual refine-visual"><div class="device-preview"><div class="device-notch"></div><div class="device-content"><i></i><b></b><b></b><span></span><span></span><div class="device-cta"></div></div></div><div class="revision-bubble"><span>✳</span>标题再柔和一些</div><div class="version-stamp">版本 03 <span>↶</span></div></div></article></div></section>
-    <section class="capabilities" id="features"><div class="section-wrap"><div class="section-heading"><div><span class="eyebrow">MADE FOR YOUR WORKFLOW</span><h2>工具归你掌控。</h2></div><p>需要的能力，一目了然。<br>不夸大承诺，只专注让创作更清晰。</p></div><div class="feature-grid"><article class="feature-item"><span class="feature-icon icon-orbit">◉</span><h3>连接你选择的服务</h3><p>支持 OpenAI 兼容格式、Anthropic 和自定义接口；可测试连接，错误信息以中文提示。</p></article><article class="feature-item"><span class="feature-icon icon-edit">⌘</span><h3>方案与设计分步进行</h3><p>先生成可编辑 JSON 设计方案，经过你的确认后，再生成 HTML 或 SVG 设计稿。</p></article><article class="feature-item"><span class="feature-icon icon-history">↶</span><h3>迭代有迹可循</h3><p>桌面和手机预览、自然语言续改、版本历史与回退，让修改过程更从容。</p></article><article class="feature-item"><span class="feature-icon icon-export">⇧</span><h3>以常用格式带走</h3><p>支持导出 HTML、SVG、PNG；Capacitor 原生端可通过系统分享面板分享文件。</p></article></div><div class="platform-strip"><div><span class="platform-dot"></span>一套共享界面</div><span>原生 JavaScript</span><span class="platform-plus">+</span><span>Electron 桌面端</span><span class="platform-plus">+</span><span>Capacitor Android / iOS 工程</span></div></div></section>
-    <section class="privacy section-wrap" id="privacy"><div class="privacy-copy"><span class="eyebrow">PRIVACY, BY DESIGN</span><h2>你的密钥，<br><em>应该由你掌控。</em></h2><p>应用将 API 请求直接发送至你配置的服务商。设计历史保存在本机，API Key 不会写进设计历史、普通设置或仓库。</p><a class="text-link" href="https://github.com/hankeyi1206/qigou-ai-studio#隐私与密钥边界" target="_blank" rel="noopener noreferrer">阅读项目隐私说明 <span>↗</span></a></div><div class="privacy-panel"><div class="privacy-panel-title"><span class="shield">◇</span><span>本地与连接边界</span><span class="secure-badge">由你配置</span></div><div class="boundary-row"><span class="boundary-number">01</span><span><b>API 请求</b><small>应用直连你选择的服务商</small></span><span class="boundary-arrow">↗</span></div><div class="boundary-row"><span class="boundary-number">02</span><span><b>密钥存储</b><small>桌面与原生端使用系统安全存储</small></span><span class="boundary-check">✓</span></div><div class="boundary-row"><span class="boundary-number">03</span><span><b>设计历史</b><small>留在当前设备本地</small></span><span class="boundary-check">✓</span></div><p class="privacy-footnote">浏览器开发模式仅在当前会话暂存 Key；浏览器不提供与系统密钥链等同的安全保障。请使用可信服务商与 HTTPS Base URL。</p></div></section>
-    <section class="closing"><div class="section-wrap closing-inner"><div><span class="eyebrow">YOUR IDEA, YOUR PROCESS</span><h2>让下一份灵感，<br><em>从一个好问题开始。</em></h2><p>栖构是一套简体中文设计工具源码。了解实现方式、平台要求与项目说明。</p><a class="button button-light" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer">前往公开仓库 <span aria-hidden="true">↗</span></a></div><div class="closing-mark" aria-hidden="true"><span>栖</span><i></i><i></i></div></div></section>
+    <section class="manifesto">
+      <div class="section-wrap manifesto-inner">
+        <span class="section-index" data-i18n="manifesto.eyebrow">设计，不该从黑箱开始。</span>
+        <p data-i18n="manifesto.statement">先把方向说清楚，<br class="mobile-break">再让每一步创作<strong>都在你手里。</strong></p>
+        <span class="manifesto-aside" data-i18n="manifesto.aside">可编辑 · 可预览 · 可回退</span>
+      </div>
+    </section>
+    <section class="workflow section-wrap" id="workflow">
+      <div class="section-heading">
+        <div><span class="eyebrow" data-i18n="workflow.eyebrow">A CLEAR CREATIVE PROCESS</span><h2 data-i18n="workflow.title">每一步，都看得见。</h2></div>
+        <p data-i18n="workflow.intro">不是一句提示词之后的黑箱。<br>从构想到成稿，你始终知道接下来会发生什么。</p>
+      </div>
+      <div class="steps">
+        <article class="step-card">
+          <div class="step-top"><span data-i18n="step1.top">01 / 描述</span><span class="step-symbol">↗</span></div>
+          <h3 data-i18n="step1.title">说出你的想法</h3>
+          <p data-i18n="step1.body">写下目标、场景和重点。选择网页、App 界面、海报等设计类型，以及你喜欢的视觉风格。</p>
+          <div class="step-visual prompt-visual"><span class="visual-label" data-i18n="step1.label">你的设计需求</span><div class="prompt-quote" data-i18n="step1.quote">“为一间独立咖啡馆，设计温暖、克制的品牌主页……”</div><div class="tag-row"><span data-i18n="step1.tag1">网页</span><span data-i18n="step1.tag2">温暖自然</span><span>＋</span></div></div>
+        </article>
+        <article class="step-card featured-step">
+          <div class="step-top"><span data-i18n="step2.top">02 / 确认</span><span class="step-symbol">✳</span></div>
+          <h3 data-i18n="step2.title">先审阅设计方案</h3>
+          <p data-i18n="step2.body">AI 先给出可编辑的 JSON 方案。检查配色、字体、布局和元素清单，确认之后才生成设计稿。</p>
+          <div class="step-visual plan-visual"><div class="plan-title"><span data-i18n="step2.plan">方案提案</span><b data-i18n="step2.pending">待你确认</b></div><div class="plan-row"><span data-i18n="step2.color">色彩</span><span class="swatches"><i></i><i></i><i></i></span></div><div class="plan-row"><span data-i18n="step2.layout">布局</span><span data-i18n="step2.layoutValue">留白 · 编辑式</span></div><div class="plan-row"><span data-i18n="step2.mood">氛围</span><span data-i18n="step2.moodValue">温暖、安静</span></div><div class="confirm-line"><span data-i18n="step2.confirm">确认方案并生成</span> <span aria-hidden="true">→</span></div></div>
+        </article>
+        <article class="step-card">
+          <div class="step-top"><span data-i18n="step3.top">03 / 打磨</span><span class="step-symbol">⌁</span></div>
+          <h3 data-i18n="step3.title">预览、修改、再导出</h3>
+          <p data-i18n="step3.body">桌面或手机尺寸预览。用自然语言继续修改，在版本历史中回看或回退，最后导出设计稿。</p>
+          <div class="step-visual refine-visual"><div class="device-preview"><div class="device-notch"></div><div class="device-content"><i></i><b></b><b></b><span></span><span></span><div class="device-cta"></div></div></div><div class="revision-bubble"><span>✳</span> <span data-i18n="step3.revision">标题再柔和一些</span></div><div class="version-stamp"><span data-i18n="step3.version">版本 03</span> <span>↶</span></div></div>
+        </article>
+      </div>
+    </section>
+    <section class="capabilities" id="features">
+      <div class="section-wrap">
+        <div class="section-heading"><div><span class="eyebrow" data-i18n="features.eyebrow">MADE FOR YOUR WORKFLOW</span><h2 data-i18n="features.title">工具归你掌控。</h2></div><p data-i18n="features.intro">需要的能力，一目了然。<br>不夸大承诺，只专注让创作更清晰。</p></div>
+        <div class="feature-grid">
+          <article class="feature-item"><span class="feature-icon icon-orbit">◉</span><h3 data-i18n="feature1.title">连接你选择的服务</h3><p data-i18n="feature1.body">支持 OpenAI 兼容格式、Anthropic 和自定义接口；可测试连接，错误信息以中文提示。</p></article>
+          <article class="feature-item"><span class="feature-icon icon-edit">⌘</span><h3 data-i18n="feature2.title">方案与设计分步进行</h3><p data-i18n="feature2.body">先生成可编辑 JSON 设计方案，经过你的确认后，再生成 HTML 或 SVG 设计稿。</p></article>
+          <article class="feature-item"><span class="feature-icon icon-history">↶</span><h3 data-i18n="feature3.title">迭代有迹可循</h3><p data-i18n="feature3.body">桌面和手机预览、自然语言续改、版本历史与回退，让修改过程更从容。</p></article>
+          <article class="feature-item"><span class="feature-icon icon-export">⇧</span><h3 data-i18n="feature4.title">以常用格式带走</h3><p data-i18n="feature4.body">支持导出 HTML、SVG、PNG；Capacitor 原生端可通过系统分享面板分享文件。</p></article>
+        </div>
+        <div class="platform-strip"><div><span class="platform-dot"></span><span data-i18n="platform.shared">一套共享界面</span></div><span>原生 JavaScript</span><span class="platform-plus">+</span><span data-i18n="platform.electron">Electron 桌面端</span><span class="platform-plus">+</span><span>Capacitor <span data-i18n="platform.native">Android / iOS 工程</span></span></div>
+      </div>
+    </section>
+    <section class="privacy section-wrap" id="privacy">
+      <div class="privacy-copy"><span class="eyebrow" data-i18n="privacy.eyebrow">PRIVACY, BY DESIGN</span><h2 data-i18n="privacy.title">你的密钥，<br><em>应该由你掌控。</em></h2><p data-i18n="privacy.body">应用将 API 请求直接发送至你配置的服务商。设计历史保存在本机，API Key 不会写进设计历史、普通设置或仓库。</p><a class="text-link" href="https://github.com/hankeyi1206/qigou-ai-studio#隐私与密钥边界" target="_blank" rel="noopener noreferrer"><span data-i18n="privacy.link">阅读项目隐私说明</span> <span aria-hidden="true">↗</span></a></div>
+      <div class="privacy-panel"><div class="privacy-panel-title"><span class="shield">◇</span><span data-i18n="privacy.panelTitle">本地与连接边界</span><span class="secure-badge" data-i18n="privacy.badge">由你配置</span></div><div class="boundary-row"><span class="boundary-number">01</span><span><b data-i18n="privacy.apiTitle">API 请求</b><small data-i18n="privacy.apiBody">应用直连你选择的服务商</small></span><span class="boundary-arrow">↗</span></div><div class="boundary-row"><span class="boundary-number">02</span><span><b data-i18n="privacy.keyTitle">密钥存储</b><small data-i18n="privacy.keyBody">桌面与原生端使用系统安全存储</small></span><span class="boundary-check">✓</span></div><div class="boundary-row"><span class="boundary-number">03</span><span><b data-i18n="privacy.historyTitle">设计历史</b><small data-i18n="privacy.historyBody">留在当前设备本地</small></span><span class="boundary-check">✓</span></div><p class="privacy-footnote" data-i18n="privacy.footnote">浏览器开发模式仅在当前会话暂存 Key；浏览器不提供与系统密钥链等同的安全保障。请使用可信服务商与 HTTPS Base URL。</p></div>
+    </section>
+    <section class="closing">
+      <div class="section-wrap closing-inner">
+        <div><span class="eyebrow" data-i18n="closing.eyebrow">面向全球创作者，持续建设</span><h2 data-i18n="closing.title">让下一份灵感，<br><em>从一个好问题开始。</em></h2><p data-i18n="closing.body">栖构从简体中文与英文起步，正朝着服务全球创作者的 AI 设计工坊持续建设。了解实现方式、平台要求与项目说明。</p><a class="button button-light" href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer"><span data-i18n="closing.github">前往公开仓库</span> <span aria-hidden="true">↗</span></a></div>
+        <div class="closing-mark" aria-hidden="true"><span>栖</span><i></i><i></i></div>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer"><a class="footer-brand" href="#top">栖构 <span>AI DESIGN STUDIO</span></a><span>一套简体中文设计工具源码 · 以项目 README 为准</span><a href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+  <footer class="site-footer"><a class="footer-brand" href="#top"><span data-i18n="brand.word">栖构</span> <span data-i18n="brand.caption">NESTFORM AI DESIGN STUDIO</span></a><span data-i18n="footer.note">一套简体中文设计工具源码 · 以项目 README 为准</span><a href="https://github.com/hankeyi1206/qigou-ai-studio" target="_blank" rel="noopener noreferrer"><span data-i18n="footer.github">GitHub</span> ↗</a></footer>
 </body>
 </html>

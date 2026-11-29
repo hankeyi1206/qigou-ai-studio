@@ -1,6 +1,6 @@
-# 栖构 AI 设计工坊
+# 栖构 AI 设计工坊 · Nestform AI Design Studio
 
-一套简体中文设计工具源码：Vite + 原生 JavaScript 作为共享界面，Electron 打包 Windows 安装版/便携版，Capacitor 生成 Android 与 iOS 工程。AI 请求由应用直接发往你配置的服务商，不经过项目后端。
+一套简体中文设计工具源码：Vite + 原生 JavaScript 作为共享界面，Electron 打包 Windows 安装版/便携版，Capacitor 生成 Android 与 iOS 工程。AI 请求由应用直接发往你配置的服务商，不经过项目后端。官网支持简体中文与英文切换；项目从中英双语起步，致力于服务全球创作者。
 
 ## 功能
 

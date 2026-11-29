@@ -111,7 +111,7 @@ async function createWindow() {
     minWidth: 980,
     minHeight: 700,
     backgroundColor: '#f6f7fb',
-    title: '栖构 AI 设计工坊',
+    title: 'Nestform AI Design Studio',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
