@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">栖构 AI 设计工坊</string>
+    <string name="title_activity_main">栖构 AI 设计工坊</string>
+    <string name="package_name">com.cue.qigouaistudio</string>
+    <string name="custom_url_scheme">com.cue.qigouaistudio</string>
+</resources>

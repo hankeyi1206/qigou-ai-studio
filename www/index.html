@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <meta name="description" content="栖构 AI 设计工坊：用自然语言规划、生成并迭代你的设计。" />
+    <title>栖构 AI 设计工坊</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div><div class="brand-name">栖构</div><div class="brand-caption">AI DESIGN STUDIO</div></div>
+        </div>
+        <button class="new-project" id="new-project"><span class="plus">＋</span> 新建设计</button>
+        <div class="sidebar-label">工作区</div>
+        <button class="nav-item active" id="nav-workspace"><span class="nav-icon">◇</span> 设计工作台</button>
+        <button class="nav-item" id="nav-history"><span class="nav-icon">◷</span> 全部历史 <span class="nav-count" id="history-count">0</span></button>
+        <div class="sidebar-label history-heading">最近项目</div>
+        <div id="recent-list" class="recent-list"><div class="sidebar-empty">生成的设计会保存在这里</div></div>
+        <div class="sidebar-bottom">
+          <div class="privacy-note"><span class="privacy-dot"></span><span>请求从本应用直连 AI 服务</span></div>
+          <button id="open-settings" class="settings-link"><span class="nav-icon">⚙</span> API 与安全设置</button>
+          <div class="sidebar-footer">本地保存 · 你的密钥由你掌控</div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="crumbs"><span>工作区</span><span class="crumb-sep">/</span><strong id="current-title">新建设计</strong></div>
+          <div class="topbar-actions">
+            <span id="connection-badge" class="connection-badge"><i></i> 未配置 AI</span>
+            <button class="icon-button mobile-settings" id="mobile-settings" aria-label="设置">⚙</button>
+            <div class="avatar">栖</div>
+          </div>
+        </header>
+
+        <section id="workspace-view" class="workspace-view">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">从一句想法，到一份可预览的设计</p>
+              <h1>让灵感有形，<span>让设计成形。</span></h1>
+              <p class="welcome-subtitle">先和 AI 一起敲定设计方案，再生成可继续迭代的设计稿。</p>
+            </div>
+            <div class="welcome-decoration" aria-hidden="true"><div class="deco-orbit orbit-one"></div><div class="deco-orbit orbit-two"></div><div class="deco-core">栖</div><div class="deco-spark spark-one"></div><div class="deco-spark spark-two"></div></div>
+          </div>
+
+          <div class="studio-grid">
+            <section class="brief-card card">
+              <div class="card-heading"><div><span class="step-number">01</span><h2>描述你的设计</h2></div><span class="step-tag">灵感输入</span></div>
+              <label class="field-label" for="design-brief">你想设计什么？</label>
+              <textarea id="design-brief" class="brief-input" rows="5" placeholder="例如：为一家主打手冲咖啡的独立咖啡馆设计一个温暖、克制的品牌主页，突出当季豆单和预约体验……"></textarea>
+              <div class="brief-hint"><span>尽量说明目标用户、场景和需要强调的内容</span><span id="brief-count">0 / 1200</span></div>
+              <div class="form-row">
+                <div class="select-field"><label class="field-label" for="design-type">设计类型</label><select id="design-type"><option value="网页">网页</option><option value="App 界面">App 界面</option><option value="海报">海报</option><option value="Logo">Logo</option><option value="图标">图标</option></select></div>
+                <div class="select-field"><label class="field-label" for="design-style">视觉风格</label><select id="design-style"><option>简约现代</option><option>温暖自然</option><option>极简留白</option><option>未来科技</option><option>复古编辑</option><option>活泼明亮</option><option>奢雅高级</option><option>自定义</option></select></div>
+              </div>
+              <div class="prompt-chips"><span>试试：</span><button class="prompt-chip" data-prompt="设计一个帮助用户养成阅读习惯的移动 App 首页，包含阅读进度、每日推荐和连续打卡。">阅读 App</button><button class="prompt-chip" data-prompt="为一场春日独立音乐节设计一张竖版活动海报，突出日期、阵容和购票入口。">音乐节海报</button></div>
+              <button id="generate-plan" class="primary-button full-button"><span>✦</span> 生成设计方案 <span class="button-arrow">→</span></button>
+              <button id="cancel-generation" class="cancel-button hidden">停止生成</button>
+              <p class="privacy-caption">生成前会先展示配色、字体、布局与元素清单，由你确认后才制作设计稿。</p>
+            </section>
+
+            <section class="preview-card card">
+              <div class="preview-topline"><div class="card-heading"><div><span class="step-number">02</span><h2>设计预览</h2></div><span id="preview-status" class="preview-status">等待生成</span></div>
+                <div class="preview-tools"><div class="device-toggle" role="group" aria-label="预览尺寸"><button id="view-desktop" class="selected" aria-label="桌面预览">▰ <span>桌面</span></button><button id="view-mobile" aria-label="手机预览">▯ <span>手机</span></button></div><button id="version-menu" class="version-button" disabled>版本 <span id="version-number">0</span>⌄</button></div>
+              </div>
+              <div class="preview-stage" id="preview-stage">
+                <div id="empty-preview" class="empty-preview"><div class="empty-art"><div class="art-window"><div class="art-bar"><i></i><i></i><i></i></div><div class="art-content"><b></b><span></span><span></span><div></div></div></div><div class="art-spark">✦</div></div><h3>一张画布，等待你的想法</h3><p>完成左侧的设计需求，方案确认后，这里将呈现可交互的设计预览。</p></div>
+                <div id="preview-frame-wrap" class="preview-frame-wrap hidden"><iframe id="design-frame" title="AI 设计预览" sandbox="" referrerpolicy="no-referrer"></iframe></div>
+              </div>
+              <div id="proposal-panel" class="proposal-panel hidden">
+                <div class="proposal-header"><div><span class="step-number muted-step">方案</span><strong>请确认设计方案</strong></div><button id="edit-proposal" class="text-button">编辑 JSON</button></div>
+                <div id="proposal-content" class="proposal-content"></div>
+                <textarea id="proposal-json" class="proposal-json hidden" spellcheck="false" aria-label="编辑设计方案 JSON"></textarea>
+                <div class="proposal-actions"><button id="cancel-proposal" class="secondary-button">重新描述</button><button id="approve-plan" class="primary-button">确认方案并生成 <span>→</span></button></div>
+              </div>
+              <div id="revision-bar" class="revision-bar hidden"><div class="revision-input-wrap"><span>✦</span><input id="revision-prompt" type="text" placeholder="告诉 AI 你想怎么修改这版设计…" maxlength="500" /><button id="revise-design" class="send-revision" aria-label="提交修改">↑</button></div><div class="revision-foot"><span>会保留之前的版本，随时可回退</span><span id="history-version-label">版本 1</span></div></div>
+              <div id="export-bar" class="export-bar hidden"><span>导出设计</span><div><button class="export-button" data-export="html">HTML</button><button class="export-button" data-export="svg">SVG</button><button class="export-button" data-export="png">PNG</button></div></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="history-view" class="history-view hidden">
+          <div class="history-page-heading"><div><p class="eyebrow">你的灵感档案</p><h1>全部历史</h1><p>设计历史保存在本机，不会上传到服务器。</p></div><button class="secondary-button" id="back-to-workspace">返回工作台</button></div>
+          <div id="history-grid" class="history-grid"></div>
+          <div id="history-empty" class="history-empty hidden"><div>◷</div><strong>还没有设计历史</strong><p>生成你的第一个设计后，它会出现在这里。</p><button class="primary-button" id="history-new">创建新设计</button></div>
+        </section>
+        <div id="toast-region" class="toast-region" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-modal card">
+        <div class="modal-heading"><div><span class="eyebrow">本地直连 · 安全存储</span><h2 id="settings-title">配置 AI 服务</h2></div><button id="close-settings" class="close-button" aria-label="关闭">×</button></div>
+        <p class="modal-description">请求将由当前应用直接发送至你选择的 AI 服务商，不经过我们的服务器。API Key 仅保存在本机。</p>
+        <div class="settings-form">
+          <div class="form-row"><div class="select-field"><label class="field-label" for="provider">服务商</label><select id="provider"><option value="openai">OpenAI 兼容格式</option><option value="anthropic">Anthropic 格式</option><option value="custom">自定义</option></select></div><div id="custom-protocol-field" class="select-field hidden"><label class="field-label" for="custom-protocol">自定义接口格式</label><select id="custom-protocol"><option value="openai">OpenAI 兼容</option><option value="anthropic">Anthropic</option></select></div></div>
+          <label class="field-label" for="base-url">Base URL</label><input id="base-url" class="text-input" type="url" placeholder="https://api.openai.com/v1" autocomplete="url" />
+          <label class="field-label" for="model-name">模型名称</label><input id="model-name" class="text-input" type="text" placeholder="例如 gpt-4o-mini" autocomplete="off" />
+          <label class="field-label" for="api-key">API Key</label><div class="secret-input-wrap"><input id="api-key" class="text-input" type="password" placeholder="请输入 API Key" autocomplete="new-password" /><button id="toggle-key" class="reveal-button" type="button">显示</button></div>
+          <p id="key-storage-note" class="key-storage-note"></p>
+          <button id="delete-api-key" class="delete-key-button" type="button">删除本机已保存的 Key</button>
+          <div class="settings-actions"><button id="test-connection" class="secondary-button">测试连接</button><button id="save-settings" class="primary-button">保存设置</button></div>
+          <div id="settings-message" class="settings-message hidden" role="status"></div>
+          <div class="security-disclaimer"><span>盾</span><p>不会将 Key 上传到项目服务器。浏览器调试模式只在当前会话内暂存 Key；Windows 桌面版使用系统加密，iOS / Android 使用系统安全存储。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
