@@ -28,7 +28,9 @@
     "@capacitor/filesystem": "^8.1.0",
     "@capacitor/ios": "^8.6.3",
     "@capacitor/share": "^8.0.3",
-    "dompurify": "^3.5.0"
+    "dompurify": "^3.5.0",
+    "grapesjs": "^0.23.9",
+    "litegraph.js": "^0.7.18"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",

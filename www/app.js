@@ -25,8 +25,11 @@ const state = {
   busy: false,
   viewMode: 'desktop',
   editingProposal: false,
-  showingHistory: false
+  showingHistory: false,
+  showingWorkflow: false
 };
+let workflowStudio;
+let workflowStudioPromise;
 
 const $ = (id) => document.getElementById(id);
 const elements = {
@@ -42,7 +45,7 @@ const elements = {
   settingsNote: $('key-storage-note'), provider: $('provider'), customProtocol: $('custom-protocol'),
   customProtocolField: $('custom-protocol-field'), baseUrl: $('base-url'), model: $('model-name'), apiKey: $('api-key'),
   connectionBadge: $('connection-badge'), workspaceView: $('workspace-view'), historyView: $('history-view'),
-  historyGrid: $('history-grid'), historyEmpty: $('history-empty'), toast: $('toast-region')
+  historyGrid: $('history-grid'), historyEmpty: $('history-empty'), workflowView: $('workflow-view'), toast: $('toast-region')
 };
 
 function getStoredConfig() {
@@ -437,6 +440,67 @@ async function makeDesign(plan, revision = '') {
     if (error.name !== 'AbortError') toast(error.message || '生成设计稿失败。', 'error');
   } finally { endBusy(); }
 }
+
+async function generateFromWorkflow(payload) {
+  if (!state.apiKey || !state.apiConfig.model || !state.apiConfig.baseUrl) {
+    openSettings();
+    throw new Error('请先配置服务商、模型和 API Key。');
+  }
+  const brief = String(payload.brief || '').trim();
+  if (!brief || brief.length > 1200) throw new Error('请填写 1–1200 字的网页需求描述。');
+  $('design-brief').value = brief;
+  $('design-type').value = '网页';
+  $('design-style').value = payload.style || '简约现代';
+  $('brief-count').textContent = `${brief.length} / 1200`;
+  state.project = null;
+  state.pendingPlan = null;
+  const controller = startBusy('正在按可视化搭建稿生成网页…');
+  const graphContext = JSON.stringify({ nodes: payload.nodes || [], connections: payload.edges || [] }).slice(0, 14000);
+  const pageDraft = `拖放编辑器中的 HTML 草稿：\n${String(payload.pageHtml || '').slice(0, 18000)}\n\n拖放编辑器中的 CSS 草稿：\n${String(payload.pageCss || '').slice(0, 18000)}`;
+  const userPrompt = `网页需求：\n${brief}\n\n视觉风格：${payload.style || '简约现代'}\n\n用户搭建的节点流程（JSON，仅作为结构参考）：\n${graphContext}\n\n${pageDraft}\n\n请把需求、节点结构和组件草稿融合成一份完整、美观、响应式的中文网页。`;
+  try {
+    const system = `${makeDesignSystem()}\n\n额外要求：这是“可视化搭建”的一键生成任务，优先尊重用户已连接的节点顺序和拖放组件，补齐合理的网页内容与细节；不要输出解释，只输出完整 HTML 文档。`;
+    const content = await requestValidated(
+      (attempt, error, previous) => [{ role: 'system', content: system }, { role: 'user', content: attempt === 1 ? userPrompt : `${userPrompt}\n\n上一轮输出未通过安全或格式校验：${error}\n上一轮内容：\n${previous.slice(0, 12000)}\n请修正后只输出完整静态 HTML。` }],
+      validateAndSanitizeDesign,
+      controller,
+      '正在按流程和组件草稿生成网页…'
+    );
+    const nodes = (payload.nodes || []).map((node) => node.title).filter(Boolean);
+    const plan = {
+      title: brief.replace(/\s+/g, ' ').slice(0, 80) || '可视化网页',
+      summary: brief.slice(0, 1200),
+      palette: [{ name: '栖构紫', hex: '#6D5CE8' }, { name: '柔和背景', hex: '#F6F7FB' }, { name: '清新点缀', hex: '#DFF7EE' }],
+      font: '系统中文无衬线字体，优先保证清晰易读。',
+      layout: `遵循可视化流程与组件草稿：${nodes.join(' → ') || '需求、页面区块、网页组件、生成预览'}。`,
+      elements: [...new Set([...nodes, '响应式网页布局', '清晰的行动入口'])].slice(0, 16),
+      notes: `视觉风格：${payload.style || '简约现代'}。网页由可视化流程一键生成。`
+    };
+    state.pendingPlan = plan;
+    createProjectIfNeeded();
+    const versionNo = state.project.nextVersion || 1;
+    state.project.nextVersion = versionNo + 1;
+    state.project.plan = plan;
+    state.project.prompt = brief;
+    state.project.type = '网页';
+    state.project.style = payload.style || '简约现代';
+    state.project.versions.push({ versionNo, content: content.html, kind: content.kind, createdAt: Date.now(), note: '可视化搭建 · AI 一键生成' });
+    if (state.project.versions.length > MAX_VERSIONS) state.project.versions.splice(0, state.project.versions.length - MAX_VERSIONS);
+    state.project.currentVersion = state.project.versions.length - 1;
+    persistCurrentProject();
+    showProjectVersion(state.project, state.project.currentVersion);
+    elements.proposalPanel.classList.add('hidden');
+    elements.revisionBar.classList.remove('hidden');
+    elements.exportBar.classList.remove('hidden');
+    elements.revisionPrompt.value = '';
+    showWorkspaceView();
+    toast('网页已生成并保存在本机，可继续修改或导出。', 'success');
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+    toast('网页生成已取消。');
+  } finally { endBusy(); }
+}
+
 function currentVersion(project = state.project) {
   if (!project || project.currentVersion < 0) return null;
   return project.versions[project.currentVersion] || null;
@@ -487,7 +551,10 @@ function openProject(id) {
   elements.briefCount.textContent = `${elements.brief.value.length} / 1200`;
   elements.workspaceView.classList.remove('hidden');
   elements.historyView.classList.add('hidden');
+  elements.workflowView.classList.add('hidden');
   state.showingHistory = false;
+  state.showingWorkflow = false;
+  setActiveNavigation('nav-workspace');
   if (project.versions.length) {
     elements.proposalPanel.classList.add('hidden');
     elements.revisionBar.classList.remove('hidden');
@@ -522,13 +589,19 @@ function newProject() {
   elements.previewStatus.textContent = '等待生成';
   $('workspace-view').classList.remove('hidden');
   $('history-view').classList.add('hidden');
+  elements.workflowView.classList.add('hidden');
   state.showingHistory = false;
+  state.showingWorkflow = false;
+  setActiveNavigation('nav-workspace');
   renderRecent();
 }
 function showHistory() {
   state.showingHistory = true;
+  state.showingWorkflow = false;
   elements.workspaceView.classList.add('hidden');
+  elements.workflowView.classList.add('hidden');
   elements.historyView.classList.remove('hidden');
+  setActiveNavigation('nav-history');
   elements.historyGrid.replaceChildren();
   elements.historyEmpty.classList.toggle('hidden', Boolean(state.projects.length));
   for (const project of state.projects) {
@@ -544,6 +617,37 @@ function showHistory() {
     card.addEventListener('click', () => openProject(project.id));
     elements.historyGrid.append(card);
   }
+}
+function setActiveNavigation(id) {
+  document.querySelectorAll('.sidebar .nav-item').forEach((item) => item.classList.toggle('active', item.id === id));
+}
+function showWorkspaceView() {
+  state.showingHistory = false;
+  state.showingWorkflow = false;
+  elements.historyView.classList.add('hidden');
+  elements.workflowView.classList.add('hidden');
+  elements.workspaceView.classList.remove('hidden');
+  elements.currentTitle.textContent = state.project?.title || '新建设计';
+  setActiveNavigation('nav-workspace');
+}
+async function showWorkflowView() {
+  state.showingHistory = false;
+  state.showingWorkflow = true;
+  elements.historyView.classList.add('hidden');
+  elements.workspaceView.classList.add('hidden');
+  elements.workflowView.classList.remove('hidden');
+  $('current-title').textContent = '可视化搭建';
+  setActiveNavigation('nav-workflow');
+  if (!workflowStudio) {
+    if (!workflowStudioPromise) workflowStudioPromise = import('./workflow-view.js').then(({ createVisualBuilder }) => {
+      workflowStudio = createVisualBuilder({ onGenerate: generateFromWorkflow, onToast: toast, onOpenSettings: openSettings, onCancel: cancelGeneration });
+    }).catch((error) => {
+      workflowStudioPromise = null;
+      toast(`可视化编辑器暂时无法加载：${error.message || '未知错误'}`, 'error');
+    });
+    await workflowStudioPromise;
+  }
+  workflowStudio?.show();
 }
 function openSettings() {
   elements.provider.value = state.apiConfig.provider;
@@ -733,8 +837,11 @@ function bindEvents() {
     if (elements.provider.value === 'custom' && knownDefaults.includes(elements.baseUrl.value.trim())) elements.baseUrl.value = elements.customProtocol.value === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1';
   });
   $('new-project').addEventListener('click', newProject); $('history-new').addEventListener('click', newProject);
-  $('nav-workspace').addEventListener('click', () => { elements.historyView.classList.add('hidden'); elements.workspaceView.classList.remove('hidden'); state.showingHistory = false; });
-  $('nav-history').addEventListener('click', showHistory); $('back-to-workspace').addEventListener('click', () => { elements.historyView.classList.add('hidden'); elements.workspaceView.classList.remove('hidden'); });
+  $('nav-workspace').addEventListener('click', showWorkspaceView);
+  $('nav-workflow').addEventListener('click', showWorkflowView);
+  $('open-workflow').addEventListener('click', showWorkflowView);
+  $('nav-history').addEventListener('click', showHistory);
+  $('back-to-workspace').addEventListener('click', showWorkspaceView);
   window.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !elements.settings.classList.contains('hidden')) closeSettings(); });
 }
 function setViewMode(mode) {

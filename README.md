@@ -8,6 +8,8 @@
 - AI 先产出可编辑的 JSON 设计方案，确认后才生成 HTML 或 SVG 设计稿。
 - 桌面/手机预览，自然语言续改、版本历史与回退。
 - 导出 HTML、SVG、PNG；Capacitor 原生端通过系统分享面板分享文件。
+- 可视化搭建：用连线节点安排页面流程，拖放导航栏、主视觉、卡片、按钮、双栏与页脚等网页组件；底部“一键生成”复用已配置的 AI 服务商，生成结果进入原有本地历史、预览和导出。
+- 节点图与网页草稿只保存在当前设备；不会把 API Key 写入画布，也不会通过项目后端转发 AI 请求。可视化编辑器按需加载，不影响首次打开原工作台。
 - 设计历史保存在本机。API Key 不写入设计历史或普通设置：Electron 使用 `safeStorage` 系统加密；Android 使用 Android Keystore + AES-GCM；iOS 使用 Keychain。浏览器开发模式仅在当前会话内暂存 Key。安全存储插件的 Web 实现本身是明文 localStorage，因此本项目不会在 Web 模式调用它保存密钥。
 - 生成内容会校验格式并净化，禁止脚本、表单、嵌入对象；预览运行在隔离 iframe 内。格式校验失败会自动重试一次。生成请求可取消。
 
@@ -116,6 +118,9 @@ npm run build:win
 
 ```text
 www/                         共享 HTML、CSS、原生 JavaScript
+  app.js                     现有设计工作台、密钥与 AI provider 直连
+  workflow-view.js           可视化节点流程与拖放网页编辑器
+  workflow.css               可视化搭建页样式
  electron/                   Electron 主进程和受限 preload
  android/                    Capacitor Android 原生工程
  ios/                        Capacitor iOS 原生工程
@@ -130,3 +135,10 @@ www/                         共享 HTML、CSS、原生 JavaScript
 所有模型调用从应用客户端直连所选 API。Key 不进入 URL、历史记录、日志或仓库。Electron 通过 `safeStorage` 加密文件保存；移动原生端通过 Keychain/Keystore。网页端不能提供等同系统密钥链的安全保障，所以开发模式只保留内存态。保存的设计历史使用本地 `localStorage`，不含 API Key。请不要把包含真实 Key 的屏幕截图或调试日志公开分享。
 
 安全存储插件 API、Capacitor 原生构建环境和 Electron 多平台打包的参考链接整理在 [SOURCES.md](./SOURCES.md)。
+
+## 可视化搭建使用的开源项目
+
+- [LiteGraph.js](https://github.com/jagenjo/litegraph.js)：MIT 许可的原生 JavaScript 节点画布，用于流程节点、拖动、缩放和连线。
+- [GrapesJS](https://github.com/GrapesJS/grapesjs)：BSD 3-Clause 许可的网页可视化构建器，用于拖放网页区块与编辑页面样式。
+
+两项依赖均随 npm 安装，许可证文本随依赖包保留。节点编辑用于描述网页结构，不会将 API Key 放进节点或发往新服务器；最终 AI 请求继续从应用直连用户选择的服务商。

@@ -14,7 +14,9 @@ qigou-ai-studio/
 ├── www/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js
+│   ├── app.js
+│   ├── workflow-view.js          # LiteGraph 节点流程与 GrapesJS 页面搭建
+│   └── workflow.css              # 可视化搭建页样式
 ├── capacitor.config.ts
 ├── package.json
 ├── vite.config.js

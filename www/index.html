@@ -18,6 +18,7 @@
         <button class="new-project" id="new-project"><span class="plus">＋</span> 新建设计</button>
         <div class="sidebar-label">工作区</div>
         <button class="nav-item active" id="nav-workspace"><span class="nav-icon">◇</span> 设计工作台</button>
+        <button class="nav-item" id="nav-workflow"><span class="nav-icon">⌘</span> 可视化搭建</button>
         <button class="nav-item" id="nav-history"><span class="nav-icon">◷</span> 全部历史 <span class="nav-count" id="history-count">0</span></button>
         <div class="sidebar-label history-heading">最近项目</div>
         <div id="recent-list" class="recent-list"><div class="sidebar-empty">生成的设计会保存在这里</div></div>
@@ -33,6 +34,7 @@
           <div class="crumbs"><span>工作区</span><span class="crumb-sep">/</span><strong id="current-title">新建设计</strong></div>
           <div class="topbar-actions">
             <span id="connection-badge" class="connection-badge"><i></i> 未配置 AI</span>
+            <button class="quick-workflow-button" id="open-workflow" type="button">可视化搭建</button>
             <button class="icon-button mobile-settings" id="mobile-settings" aria-label="设置">⚙</button>
             <div class="avatar">栖</div>
           </div>
@@ -88,6 +90,39 @@
           <div class="history-page-heading"><div><p class="eyebrow">你的灵感档案</p><h1>全部历史</h1><p>设计历史保存在本机，不会上传到服务器。</p></div><button class="secondary-button" id="back-to-workspace">返回工作台</button></div>
           <div id="history-grid" class="history-grid"></div>
           <div id="history-empty" class="history-empty hidden"><div>◷</div><strong>还没有设计历史</strong><p>生成你的第一个设计后，它会出现在这里。</p><button class="primary-button" id="history-new">创建新设计</button></div>
+        </section>
+        <section id="workflow-view" class="workflow-view hidden" aria-label="可视化网页搭建">
+          <header class="workflow-heading">
+            <div><p class="eyebrow">连线编排 · 拖拽组件 · 本地保存</p><h1>可视化搭建</h1><p>先连出页面思路，再拖入组件排版；不写代码，也能让 AI 完成网页。</p></div>
+            <div class="workflow-tabs" role="group" aria-label="搭建模式"><button id="workflow-flow-tab" class="selected" type="button" aria-pressed="true">① 流程编排</button><button id="workflow-page-tab" type="button" aria-pressed="false">② 拖放页面</button></div>
+          </header>
+          <div class="workflow-content">
+            <div id="workflow-flow-panel" class="workflow-flow-panel">
+              <aside class="workflow-toolbox">
+                <h2 class="workflow-toolbox-heading">添加流程节点</h2>
+                <p class="workflow-toolbox-note">像思维导图一样连起来；从右侧圆点拖到下一个节点。</p>
+                <button class="workflow-node-add" type="button" data-workflow-node="brief"><i>✦</i>需求起点</button>
+                <button class="workflow-node-add" type="button" data-workflow-node="section"><i>▤</i>页面区块</button>
+                <button class="workflow-node-add" type="button" data-workflow-node="component"><i>◇</i>网页组件</button>
+                <button class="workflow-node-add" type="button" data-workflow-node="preview"><i>◉</i>生成预览</button>
+                <div class="workflow-inspector"><p class="workflow-inspector-label">选中节点</p><div id="workflow-node-info" class="workflow-node-info">点选节点可查看；拖动节点、连接圆点，或从左侧添加节点。</div></div>
+              </aside>
+              <div class="workflow-graph-area">
+                <div class="workflow-graph-toolbar"><strong>页面流程图</strong><span id="workflow-save-state" class="workflow-save-state">已保存在本机</span></div>
+                <div class="workflow-graph-wrap"><canvas id="workflow-graph" aria-label="网页流程节点画布"></canvas></div>
+                <p class="workflow-canvas-help">滚轮缩放 · 空白处拖动画布 · 节点之间拖线连接 · 节点内容可直接编辑</p>
+              </div>
+            </div>
+            <div id="workflow-page-panel" class="workflow-page-panel hidden">
+              <aside class="workflow-blocks-panel"><div class="workflow-blocks-heading"><strong>网页组件</strong><button id="workflow-blocks-help" class="workflow-blocks-help" type="button" aria-label="拖放帮助">?</button></div><div id="workflow-blocks"></div></aside>
+              <div class="workflow-editor-zone"><div id="workflow-editor-hint" class="workflow-editor-hint">从左侧拖入组件；双击文字即可编辑，选中元素后展开样式面板。</div><div id="workflow-gjs" class="workflow-gjs"></div><details id="workflow-style-tools" class="workflow-style-tools"><summary>调整选中组件的样式</summary><div id="workflow-style-manager"></div></details></div>
+            </div>
+          </div>
+          <div class="workflow-brief-row">
+            <div class="workflow-brief-field"><label for="workflow-brief">你想做什么网页？ <span id="workflow-brief-count">0 / 1200</span></label><textarea id="workflow-brief" maxlength="1200" placeholder="例如：为一家社区咖啡馆做温暖、简洁的主页，介绍当季豆单、门店地址和预约方式……"></textarea></div>
+            <div class="workflow-style-field"><label for="workflow-style">视觉风格</label><select id="workflow-style"><option>简约现代</option><option>温暖自然</option><option>极简留白</option><option>未来科技</option><option>复古编辑</option><option>活泼明亮</option><option>奢雅高级</option></select></div>
+          </div>
+          <footer class="workflow-bottom-bar"><div class="workflow-bottom-note"><strong>本地草稿 · AI 直连</strong><span>画布只保存在本机；生成请求使用你已配置的 AI 服务。</span></div><div class="workflow-bottom-actions"><button id="workflow-cancel-generation" class="workflow-cancel-button hidden" type="button">停止生成</button><button id="workflow-generate" class="workflow-generate-button" type="button"><span class="workflow-generate-icon">✦</span><span class="workflow-generate-label">AI 一键生成网页</span><span class="workflow-generate-arrow">→</span></button></div></footer>
         </section>
         <div id="toast-region" class="toast-region" aria-live="polite"></div>
       </main>
