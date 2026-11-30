@@ -1,0 +1,70 @@
+name: Build Windows and Android test packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: App source commit to package
+        required: true
+        default: b41ba2784c8f8c30d721f53159474827a3fed6d8
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer and portable EXE
+    runs-on: windows-latest
+    steps:
+      - name: Check out selected app source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:win -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe-${{ inputs.source_sha }}
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  android-debug:
+    name: Android Debug APK (testing build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected app source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - run: npm ci
+      - name: Build Android Debug APK
+        run: |
+          npm run build:web
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk-${{ inputs.source_sha }}
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
