@@ -44,61 +44,61 @@ function saveState() {
   }
 }
 
-function styleNode(node, tint = '#7768e8') {
+function styleNode(node, tint = '#20221e') {
   node.color = tint;
-  node.bgcolor = '#ffffff';
+  node.bgcolor = '#fafaf6';
   node.boxcolor = tint;
   node.shape = LiteGraph.BOX_SHAPE;
-  node.size = [250, 118];
+  node.size = [270, 126];
 }
 
 class BriefNode extends LGraphNode {
   constructor() {
-    super('需求起点');
-    this.addOutput('页面需求', 'string');
-    this.properties = { topic: '写下你想做的网页' };
-    this.addWidget('text', '主题', this.properties.topic, (value) => { this.properties.topic = value; scheduleSave(); });
-    styleNode(this, '#7061df');
+    super('01 · 描述需求');
+    this.addOutput('去规划页面', 'string');
+    this.properties = { topic: '先写一句：给谁做什么网页？' };
+    this.addWidget('text', '页面目标', this.properties.topic, (value) => { this.properties.topic = value; scheduleSave(); });
+    styleNode(this, '#20221e');
   }
 }
-BriefNode.title = '需求起点';
+BriefNode.title = '01 · 描述需求';
 
 class SectionNode extends LGraphNode {
   constructor() {
-    super('页面区块');
-    this.addInput('需求', 'string');
-    this.addOutput('页面结构', 'string');
-    this.properties = { section: '主视觉', note: '标题、介绍与主要行动' };
+    super('02 · 安排页面区块');
+    this.addInput('来自需求', 'string');
+    this.addOutput('去挑选组件', 'string');
+    this.properties = { section: '主视觉', note: '首屏标题、介绍与主要行动' };
     this.addWidget('combo', '区块类型', this.properties.section, (value) => { this.properties.section = value; scheduleSave(); }, { values: ['主视觉', '功能介绍', '作品展示', '用户评价', '页脚'] });
     this.addWidget('text', '内容提示', this.properties.note, (value) => { this.properties.note = value; scheduleSave(); });
-    styleNode(this, '#47a889');
+    styleNode(this, '#717958');
   }
 }
-SectionNode.title = '页面区块';
+SectionNode.title = '02 · 安排页面区块';
 
 class ComponentNode extends LGraphNode {
   constructor() {
-    super('网页组件');
-    this.addInput('页面结构', 'string');
-    this.addOutput('组件布局', 'string');
-    this.properties = { component: '卡片', note: '可拖入按钮、图片、文本等组件' };
+    super('03 · 挑选网页组件');
+    this.addInput('来自页面区块', 'string');
+    this.addOutput('去生成预览', 'string');
+    this.properties = { component: '卡片', note: '选择合适的标题、按钮、图片或卡片' };
     this.addWidget('combo', '组件类型', this.properties.component, (value) => { this.properties.component = value; scheduleSave(); }, { values: ['导航栏', '标题', '文本', '图片', '按钮', '卡片', '双栏布局'] });
     this.addWidget('text', '布局提示', this.properties.note, (value) => { this.properties.note = value; scheduleSave(); });
-    styleNode(this, '#e4a850');
+    styleNode(this, '#9a8056');
   }
 }
-ComponentNode.title = '网页组件';
+ComponentNode.title = '03 · 挑选网页组件';
 
 class PreviewNode extends LGraphNode {
   constructor() {
-    super('生成预览');
-    this.addInput('页面内容', 'string');
-    this.properties = { note: '检查布局，再交给 AI 完成网页' };
+    super('04 · 检查并生成');
+    this.addInput('来自网页组件', 'string');
+    this.properties = { note: '查看预览；AI 会逐步搭建完整网页' };
     this.addWidget('text', '检查提示', this.properties.note, (value) => { this.properties.note = value; scheduleSave(); });
-    styleNode(this, '#4d8ac8');
+    styleNode(this, '#68705b');
   }
 }
-PreviewNode.title = '生成预览';
+PreviewNode.title = '04 · 检查并生成';
 
 function registerNodeTypes() {
   const entries = [
@@ -117,24 +117,50 @@ function createDefaultGraph() {
   const section = LiteGraph.createNode('qigou/section');
   const component = LiteGraph.createNode('qigou/component');
   const preview = LiteGraph.createNode('qigou/preview');
-  idea.pos = [45, 110];
-  section.pos = [365, 70];
-  component.pos = [705, 155];
-  preview.pos = [1050, 105];
+  idea.pos = [45, 100];
+  section.pos = [385, 75];
+  component.pos = [735, 125];
+  preview.pos = [1085, 90];
   for (const node of [idea, section, component, preview]) graph.add(node);
   idea.connect(0, section, 0);
   section.connect(0, component, 0);
   component.connect(0, preview, 0);
 }
 
-function graphDescription() {
-  if (!graph) return [];
-  return graph._nodes.map((node) => ({
+function graphDescription(snapshot = graph?.serialize()) {
+  if (!snapshot) return [];
+  const nodes = (snapshot.nodes || []).map((node, index) => ({
+    id: node.id,
+    index,
     type: node.type?.split('/').at(-1) || 'node',
     title: node.title || '流程节点',
     position: Array.isArray(node.pos) ? node.pos.map((value) => Math.round(value)) : [],
     properties: Object.fromEntries(Object.entries(node.properties || {}).filter(([key, value]) => key !== 'apiKey' && typeof value !== 'object').map(([key, value]) => [key, String(value).slice(0, 300)]))
   }));
+  const links = (snapshot.links || []).map((link) => ({ from: link[1], to: link[3] }));
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const incoming = new Map(nodes.map((node) => [node.id, 0]));
+  const outgoing = new Map(nodes.map((node) => [node.id, []]));
+  for (const link of links) {
+    if (!byId.has(link.from) || !byId.has(link.to)) continue;
+    incoming.set(link.to, incoming.get(link.to) + 1);
+    outgoing.get(link.from).push(link.to);
+  }
+  const compare = (left, right) => left.position[0] - right.position[0] || left.position[1] - right.position[1] || left.index - right.index;
+  const queue = nodes.filter((node) => incoming.get(node.id) === 0).sort(compare);
+  const ordered = [];
+  while (queue.length) {
+    const node = queue.shift();
+    ordered.push(node);
+    for (const nextId of outgoing.get(node.id) || []) {
+      incoming.set(nextId, incoming.get(nextId) - 1);
+      if (incoming.get(nextId) === 0) queue.push(byId.get(nextId));
+    }
+    queue.sort(compare);
+  }
+  const included = new Set(ordered.map((node) => node.id));
+  ordered.push(...nodes.filter((node) => !included.has(node.id)).sort(compare));
+  return ordered.map(({ index, ...node }) => node);
 }
 
 function activateTab(name) {
@@ -187,7 +213,7 @@ function initializePageEditor() {
 
   const defaults = {
     components: '<main class="site"><nav class="site-nav"><strong>栖构工作室</strong><span>作品　 服务　 联系</span></nav><section class="hero"><p class="eyebrow">从一句想法开始</p><h1>让灵感有形，<br>让设计成形。</h1><p>拖入左侧的组件，搭出你心中的网页。</p><a class="cta" href="#features">开始探索</a></section><section id="features" class="features"><article class="feature-card"><span class="icon">✦</span><h3>清晰表达</h3><p>把最重要的信息，放在最恰当的位置。</p></article><article class="feature-card"><span class="icon">◈</span><h3>轻松搭建</h3><p>拖拽组件，快速拼出页面结构。</p></article><article class="feature-card"><span class="icon">⌁</span><h3>继续创作</h3><p>让 AI 帮你把草稿润色成完整网页。</p></article></section><footer class="site-footer"><strong>栖构工作室</strong><p>© 2026 保留所有权利</p></footer></main>',
-    styles: '.site{font-family:Arial,"PingFang SC",sans-serif;color:#26302d;max-width:1080px;margin:0 auto;padding:24px}.site-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;color:#49544f}.hero{padding:72px 7%;border-radius:24px;background:linear-gradient(130deg,#f1edff,#e7f7ef);margin:24px 0 38px}.eyebrow{color:#7362d8;font-size:13px;letter-spacing:.08em}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.14;margin:15px 0;color:#26243a}.hero p{line-height:1.8;color:#6d7180}.cta{display:inline-block;background:#6d5ce8;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;margin-top:12px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}.feature-card{background:#fff;border:1px solid #eeedf5;border-radius:16px;padding:22px;box-shadow:0 8px 26px #28264a0a}.feature-card h3{margin:14px 0 8px}.feature-card p,.copy{color:#767b88;line-height:1.8}.icon{color:#6d5ce8;font-size:22px}.section-heading{font-size:28px}.two-column{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:32px}.visual-placeholder{min-height:200px;border-radius:18px;background:linear-gradient(145deg,#e2ddff,#d8f4e7);display:grid;place-items:center;color:#695bd1}.site-footer{border-top:1px solid #eceaf2;margin-top:38px;padding:24px 0;color:#858995;font-size:13px}@media(max-width:650px){.site{padding:12px}.hero{padding:42px 24px}.features{grid-template-columns:1fr}.two-column{grid-template-columns:1fr;padding:16px}.site-nav span{font-size:12px}}'
+    styles: '.site{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;color:#20221e;max-width:1080px;margin:0 auto;padding:24px}.site-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;color:#596347}.hero{padding:72px 7%;border-radius:8px;background:linear-gradient(130deg,#faf8f1,#eff1e7);margin:24px 0 38px}.eyebrow{color:#717958;font-size:13px;letter-spacing:.08em}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.14;margin:15px 0;color:#20221e}.hero p{line-height:1.8;color:#73766d}.cta{display:inline-block;background:#20221e;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;margin-top:12px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}.feature-card{background:#fff;border:1px solid #e5e6dc;border-radius:8px;padding:22px;box-shadow:0 8px 26px #20221e0a}.feature-card h3{margin:14px 0 8px}.feature-card p,.copy{color:#73766d;line-height:1.8}.icon{color:#20221e;font-size:22px}.section-heading{font-size:28px}.two-column{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:32px}.visual-placeholder{min-height:200px;border-radius:8px;background:linear-gradient(145deg,#eceee5,#dfe8ce);display:grid;place-items:center;color:#596347}.site-footer{border-top:1px solid #e5e6dc;margin-top:38px;padding:24px 0;color:#73766d;font-size:13px}@media(max-width:650px){.site{padding:12px}.hero{padding:42px 24px}.features{grid-template-columns:1fr}.two-column{grid-template-columns:1fr;padding:16px}.site-nav span{font-size:12px}}'
   };
   const saved = readSavedState();
   if (saved.editor && typeof saved.editor === 'object') {
@@ -224,12 +250,21 @@ export function createVisualBuilder({ onGenerate, onToast, onOpenSettings, onCan
     try { graph.configure(saved.graph); }
     catch { graph.clear(); createDefaultGraph(); }
   } else createDefaultGraph();
+  for (const node of graph._nodes) {
+    const tint = { brief: '#20221e', section: '#717958', component: '#9a8056', preview: '#68705b' }[node.type?.split('/').at(-1)] || '#68705b';
+    styleNode(node, tint);
+    if (!node.title || /^(需求起点|页面区块|网页组件|生成预览)$/.test(node.title)) node.title = { brief: '01 · 描述需求', section: '02 · 安排页面区块', component: '03 · 挑选网页组件', preview: '04 · 检查并生成' }[node.type?.split('/').at(-1)] || node.title;
+  }
 
+  LiteGraph.LINK_COLOR = '#717958';
+  LiteGraph.CONNECTING_LINK_COLOR = '#9bb36b';
   const canvasEl = byId('workflow-graph');
   graphCanvas = new LGraphCanvas(canvasEl, graph, { autoresize: false });
   graphCanvas.clear_background = true;
-  graphCanvas.clear_background_color = '#fbfbfe';
+  graphCanvas.clear_background_color = '#f7f7f2';
   graphCanvas.background_image = null;
+  graphCanvas.render_connection_arrows = true;
+  graphCanvas.connections_width = 3;
   graphCanvas.ds.scale = 0.58;
   graphCanvas.ds.offset = [34, 28];
   graphCanvas.onNodeSelected = (node) => {

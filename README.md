@@ -8,10 +8,12 @@
 - AI 先产出可编辑的 JSON 设计方案，确认后才生成 HTML 或 SVG 设计稿。
 - 桌面/手机预览，自然语言续改、版本历史与回退。
 - 导出 HTML、SVG、PNG；Capacitor 原生端通过系统分享面板分享文件。
-- 可视化搭建：用连线节点安排页面流程，拖放导航栏、主视觉、卡片、按钮、双栏与页脚等网页组件；底部“一键生成”复用已配置的 AI 服务商，生成结果进入原有本地历史、预览和导出。
+- 可视化搭建：用“需求 → 页面区块 → 网页组件 → 生成预览”的有向节点流程安排步骤；节点带编号、输入/输出说明和可编辑内容，连线箭头清楚标出 AI 处理顺序。拖放导航栏、主视觉、卡片、按钮、双栏与页脚等网页组件后，可让一只鼠标指针在预览中依次添加主要页面区块；动画可跳过，并遵从系统的减少动态效果设置。
 - 节点图与网页草稿只保存在当前设备；不会把 API Key 写入画布，也不会通过项目后端转发 AI 请求。可视化编辑器按需加载，不影响首次打开原工作台。
 - 设计历史保存在本机。API Key 不写入设计历史或普通设置：Electron 使用 `safeStorage` 系统加密；Android 使用 Android Keystore + AES-GCM；iOS 使用 Keychain。浏览器开发模式仅在当前会话内暂存 Key。安全存储插件的 Web 实现本身是明文 localStorage，因此本项目不会在 Web 模式调用它保存密钥。
 - 生成内容会校验格式并净化，禁止脚本、表单、嵌入对象；预览运行在隔离 iframe 内。格式校验失败会自动重试一次。生成请求可取消。
+
+网页搭建提示词是为栖构原创编写的结构化中文指令，强调保留用户意图、按节点顺序组织内容、明确输出约束和无障碍质量。设计时仅参考了 Claude Fable 5 与 Fable 5.2 官方页面公开展示的通用提示词设计思路；没有复制或近似改写其中的提示词文本：[Fable 5 系统提示页面](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-fable-5)、[Fable 5.2 系统提示页面](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-fable-5-2)。
 
 > 安全提醒：应用将 API Key 直接发给你选择的服务商。请使用可信服务商与 HTTPS Base URL；生成的设计内容仅保存在当前设备。部署或分发前，请检查服务商的数据处理条款及所需的应用商店隐私披露。
 
@@ -29,6 +31,8 @@
 
 ```bash
 npm ci
+npm test
+npm run build:web
 npm run dev
 ```
 

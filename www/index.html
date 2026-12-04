@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f6f7fb" />
+    <meta name="theme-color" content="#f7f7f2" />
     <meta name="application-name" content="Nestform AI Design Studio" />
     <meta name="description" content="Nestform AI Design Studio（栖构 AI 设计工坊）：用自然语言规划、生成并迭代你的设计。" />
     <title>Nestform AI Design Studio · 栖构 AI 设计工坊</title>
@@ -67,12 +67,12 @@
             </section>
 
             <section class="preview-card card">
-              <div class="preview-topline"><div class="card-heading"><div><span class="step-number">02</span><h2>设计预览</h2></div><span id="preview-status" class="preview-status">等待生成</span></div>
+              <div class="preview-topline"><div class="card-heading"><div><span class="step-number">02</span><h2>设计预览</h2></div><span id="preview-status" class="preview-status" role="status" aria-live="polite">等待生成</span></div>
                 <div class="preview-tools"><div class="device-toggle" role="group" aria-label="预览尺寸"><button id="view-desktop" class="selected" aria-label="桌面预览">▰ <span>桌面</span></button><button id="view-mobile" aria-label="手机预览">▯ <span>手机</span></button></div><button id="version-menu" class="version-button" disabled>版本 <span id="version-number">0</span>⌄</button></div>
               </div>
               <div class="preview-stage" id="preview-stage">
                 <div id="empty-preview" class="empty-preview"><div class="empty-art"><div class="art-window"><div class="art-bar"><i></i><i></i><i></i></div><div class="art-content"><b></b><span></span><span></span><div></div></div></div><div class="art-spark">✦</div></div><h3>一张画布，等待你的想法</h3><p>完成左侧的设计需求，方案确认后，这里将呈现可交互的设计预览。</p></div>
-                <div id="preview-frame-wrap" class="preview-frame-wrap hidden"><iframe id="design-frame" title="AI 设计预览" sandbox="" referrerpolicy="no-referrer"></iframe></div>
+                <div id="preview-frame-wrap" class="preview-frame-wrap hidden"><iframe id="design-frame" title="AI 设计预览" sandbox="" referrerpolicy="no-referrer"></iframe><div id="build-overlay" class="build-overlay hidden"><div class="build-progress-card"><span class="build-progress-mark" aria-hidden="true"></span><div class="build-progress-copy"><strong>正在逐步搭建网页</strong><span id="build-step-label">准备页面结构…</span></div><button id="skip-build-animation" type="button">跳过动画</button></div><div id="build-cursor" class="build-cursor" aria-hidden="true"><svg viewBox="0 0 24 30" focusable="false"><path d="M3 2.5v22l5.8-5.5 4.1 8 3.5-1.8-4.1-7.7 8-.8z" fill="#fff" stroke="#20221e" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="build-cursor-ripple"></span></div></div></div>
               </div>
               <div id="proposal-panel" class="proposal-panel hidden">
                 <div class="proposal-header"><div><span class="step-number muted-step">方案</span><strong>请确认设计方案</strong></div><button id="edit-proposal" class="text-button">编辑 JSON</button></div>
@@ -93,24 +93,25 @@
         </section>
         <section id="workflow-view" class="workflow-view hidden" aria-label="可视化网页搭建">
           <header class="workflow-heading">
-            <div><p class="eyebrow">连线编排 · 拖拽组件 · 本地保存</p><h1>可视化搭建</h1><p>先连出页面思路，再拖入组件排版；不写代码，也能让 AI 完成网页。</p></div>
+            <div><p class="eyebrow">按步骤规划 · 拖拽组件 · 本地保存</p><h1>可视化搭建</h1><p>从需求开始，依次安排页面区块和组件；不写代码，也能让 AI 完成网页。</p></div>
             <div class="workflow-tabs" role="group" aria-label="搭建模式"><button id="workflow-flow-tab" class="selected" type="button" aria-pressed="true">① 流程编排</button><button id="workflow-page-tab" type="button" aria-pressed="false">② 拖放页面</button></div>
           </header>
           <div class="workflow-content">
             <div id="workflow-flow-panel" class="workflow-flow-panel">
               <aside class="workflow-toolbox">
-                <h2 class="workflow-toolbox-heading">添加流程节点</h2>
-                <p class="workflow-toolbox-note">像思维导图一样连起来；从右侧圆点拖到下一个节点。</p>
-                <button class="workflow-node-add" type="button" data-workflow-node="brief"><i>✦</i>需求起点</button>
-                <button class="workflow-node-add" type="button" data-workflow-node="section"><i>▤</i>页面区块</button>
-                <button class="workflow-node-add" type="button" data-workflow-node="component"><i>◇</i>网页组件</button>
-                <button class="workflow-node-add" type="button" data-workflow-node="preview"><i>◉</i>生成预览</button>
-                <div class="workflow-inspector"><p class="workflow-inspector-label">选中节点</p><div id="workflow-node-info" class="workflow-node-info">点选节点可查看；拖动节点、连接圆点，或从左侧添加节点。</div></div>
+                <h2 class="workflow-toolbox-heading">流程步骤</h2>
+                <p class="workflow-toolbox-note">默认按从左到右处理。连接方向决定 AI 的搭建顺序；点选任一步即可编辑内容。</p>
+                <button class="workflow-node-add" type="button" data-workflow-node="brief"><i>01</i><span><b>描述需求</b><small>目标、受众与重点</small></span></button>
+                <button class="workflow-node-add" type="button" data-workflow-node="section"><i>02</i><span><b>安排页面区块</b><small>先后顺序与内容</small></span></button>
+                <button class="workflow-node-add" type="button" data-workflow-node="component"><i>03</i><span><b>挑选网页组件</b><small>标题、卡片与按钮</small></span></button>
+                <button class="workflow-node-add" type="button" data-workflow-node="preview"><i>04</i><span><b>检查并生成</b><small>预览完整网页</small></span></button>
+                <div class="workflow-inspector"><p class="workflow-inspector-label">当前步骤内容</p><div id="workflow-node-info" class="workflow-node-info">点选画布中的步骤可编辑；从输出点拖到下一步左侧输入点，连线方向就是处理顺序。</div></div>
               </aside>
               <div class="workflow-graph-area">
-                <div class="workflow-graph-toolbar"><strong>页面流程图</strong><span id="workflow-save-state" class="workflow-save-state">已保存在本机</span></div>
+                <div class="workflow-flow-overview" aria-label="默认搭建顺序"><span><b>01</b> 描述需求</span><i aria-hidden="true">→</i><span><b>02</b> 页面区块</span><i aria-hidden="true">→</i><span><b>03</b> 网页组件</span><i aria-hidden="true">→</i><span><b>04</b> 生成预览</span></div>
+                <div class="workflow-graph-toolbar"><strong>页面搭建顺序</strong><span id="workflow-save-state" class="workflow-save-state">已保存在本机</span></div>
                 <div class="workflow-graph-wrap"><canvas id="workflow-graph" aria-label="网页流程节点画布"></canvas></div>
-                <p class="workflow-canvas-help">滚轮缩放 · 空白处拖动画布 · 节点之间拖线连接 · 节点内容可直接编辑</p>
+                <p class="workflow-canvas-help">输出点（右）拖到下一步输入点（左）· 箭头表示先后 · 拖动节点调整位置 · 点选即可编辑</p>
               </div>
             </div>
             <div id="workflow-page-panel" class="workflow-page-panel hidden">

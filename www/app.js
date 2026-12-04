@@ -23,6 +23,7 @@ const state = {
   pendingProposalRaw: '',
   activeController: null,
   busy: false,
+  buildPreviewSkip: null,
   viewMode: 'desktop',
   editingProposal: false,
   showingHistory: false,
@@ -35,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const elements = {
   brief: $('design-brief'), type: $('design-type'), style: $('design-style'), briefCount: $('brief-count'),
   generatePlan: $('generate-plan'), cancel: $('cancel-generation'), previewStatus: $('preview-status'),
-  previewFrame: $('design-frame'), frameWrap: $('preview-frame-wrap'), emptyPreview: $('empty-preview'),
+  previewFrame: $('design-frame'), frameWrap: $('preview-frame-wrap'), emptyPreview: $('empty-preview'), buildOverlay: $('build-overlay'), buildStepLabel: $('build-step-label'), buildCursor: $('build-cursor'),
   proposalPanel: $('proposal-panel'), proposalContent: $('proposal-content'), proposalJson: $('proposal-json'),
   approvePlan: $('approve-plan'), editProposal: $('edit-proposal'), cancelProposal: $('cancel-proposal'),
   revisionBar: $('revision-bar'), revisionPrompt: $('revision-prompt'), revise: $('revise-design'),
@@ -242,6 +243,7 @@ async function sendToProvider(config, messages, signal, maxTokens = 2400) {
 }
 function startBusy(label = 'AI 正在思考…') {
   state.busy = true;
+  state.buildPreviewSkip = null;
   state.activeController = new AbortController();
   elements.generatePlan.disabled = true;
   elements.approvePlan.disabled = true;
@@ -262,6 +264,11 @@ function endBusy() {
   else elements.previewStatus.textContent = '等待生成';
 }
 function cancelGeneration() {
+  if (state.buildPreviewSkip) {
+    state.buildPreviewSkip();
+    toast('已跳过逐步搭建动画，完整网页仍会保存。');
+    return;
+  }
   if (!state.activeController) return;
   state.activeController.abort();
   elements.previewStatus.textContent = '正在停止…';
@@ -328,12 +335,12 @@ function validateAndSanitizeDesign(rawText) {
   return { kind: 'html', html: `<!doctype html>\n${doc.documentElement.outerHTML}`.slice(0, MAX_CODE_CHARS) };
 }
 
-const planSystem = `你是一名优秀的中文视觉设计师。根据用户需求先给出设计方案，不要生成代码。只输出有效 JSON，不要 Markdown 代码围栏。Schema 必须严格为：{"title":"简短标题","summary":"概念与目标用户","palette":[{"name":"色彩名","hex":"#RRGGBB"},...至少3项最多8项],"font":"字体建议及中文替代方案","layout":"页面/画面布局说明","elements":["具体元素1","具体元素2",...至少2项],"notes":"视觉细节或无障碍提示"}。所有文字使用简体中文，palette 的 hex 必须为 6 位十六进制色值。`;
+const planSystem = `你是栖构的视觉设计策略师。先准确理解用户要解决的问题、目标受众和使用场景，再提出具体、可执行的设计方案；不要生成代码，也不要展示内部推理。需求有歧义时优先采用最常见且风险较低的解释，不为小细节打断流程。方案应说明核心信息层级、视觉方向、色彩与字体选择、页面结构、关键组件和易用性注意事项。避免空泛形容词、重复内容和无法落地的建议。\n只输出一个符合下列结构的 JSON 对象，不添加 Markdown、前言或结尾：{"title":"简短标题","summary":"概念、目标用户与主要任务","palette":[{"name":"色彩名","hex":"#RRGGBB"},...至少3项最多8项],"font":"字体建议及中文系统字体替代方案","layout":"页面/画面结构与信息顺序","elements":["具体元素1","具体元素2",...至少2项],"notes":"设计细节、可访问性或合理假设"}。所有说明使用简体中文，颜色必须是 6 位十六进制值。`;
 function makePlanPrompt() {
   return `请为以下需求制定设计方案。\n设计类型：${$('design-type').value}\n偏好风格：${$('design-style').value}\n用户需求：\n${$('design-brief').value.trim()}`;
 }
 function makeDesignSystem() {
-  return `你是资深前端视觉设计师。请依据已确认的设计方案输出可直接预览的静态设计代码。所有可见文案使用简体中文。严禁 JavaScript、script、事件属性、表单、iframe、外链资源、第三方字体 CDN；只使用 HTML/CSS、内联 SVG、CSS 渐变与系统字体。代码须结构完整、有专业排版、可响应式显示，避免占位文字。网页/App/海报输出完整 HTML 文档（含 head、style、body）；Logo/图标输出一个闭合且自包含的 standalone SVG（用 viewBox、defs、linearGradient 等即可）。不要用 Markdown 围栏，也不要输出解释。`;
+  return `你是栖构的视觉设计与前端制作助手，擅长把已确认的创意方案变成精致、易读、可预览的作品。先把握方案中的核心信息、目标受众与使用场景，再确保布局、字体、色彩、留白和组件共同服务于同一个目标；不要输出内部推理。保留用户明确指定的内容与风格，不自行替换品牌信息。默认让页面简洁、层级清楚、移动端可用，避免重复卡片、空洞占位语和装饰压过内容。\n输出规则：网页、App 界面、海报必须返回完整 HTML 文档，包含 head、viewport、style 与 body；Logo、图标必须返回单个闭合且自包含的 SVG。所有可见中文使用简体中文。只使用静态 HTML/CSS、内联 SVG、CSS 渐变和系统字体；禁止 JavaScript、script、事件属性、表单、iframe、外链资源及第三方字体 CDN。使用语义化结构、可读对比度、合理焦点提示和响应式布局。不要用 Markdown 代码围栏，不要附加解释，严格遵循对应格式并输出完整文件。`;
 }
 function makeDesignRequest(plan) {
   return `用户需求：${$('design-brief').value.trim()}\n类型：${$('design-type').value}\n风格：${$('design-style').value}\n已确认方案 JSON：\n${JSON.stringify(plan, null, 2)}\n\n请根据方案制作实际设计稿。`;
@@ -430,6 +437,7 @@ async function makeDesign(plan, revision = '') {
     state.project.type = elements.type.value;
     state.project.style = elements.style.value;
     persistCurrentProject();
+    if (content.kind === 'html' && elements.type.value === '网页') await playBuildPreview(content.html);
     showProjectVersion(state.project, state.project.currentVersion);
     elements.proposalPanel.classList.add('hidden');
     elements.revisionBar.classList.remove('hidden');
@@ -456,10 +464,11 @@ async function generateFromWorkflow(payload) {
   state.pendingPlan = null;
   const controller = startBusy('正在按可视化搭建稿生成网页…');
   const graphContext = JSON.stringify({ nodes: payload.nodes || [], connections: payload.edges || [] }).slice(0, 14000);
+  const flowSequence = (payload.nodes || []).map((node, index) => `${index + 1}. ${node.title || '搭建步骤'}：${Object.values(node.properties || {}).join('；')}`.slice(0, 420)).join('\n') || '按网页需求规划信息顺序';
   const pageDraft = `拖放编辑器中的 HTML 草稿：\n${String(payload.pageHtml || '').slice(0, 18000)}\n\n拖放编辑器中的 CSS 草稿：\n${String(payload.pageCss || '').slice(0, 18000)}`;
-  const userPrompt = `网页需求：\n${brief}\n\n视觉风格：${payload.style || '简约现代'}\n\n用户搭建的节点流程（JSON，仅作为结构参考）：\n${graphContext}\n\n${pageDraft}\n\n请把需求、节点结构和组件草稿融合成一份完整、美观、响应式的中文网页。`;
+  const userPrompt = `<网页需求>\n${brief}\n</网页需求>\n\n<视觉方向>\n${payload.style || '简约现代'}\n</视觉方向>\n\n<按连接方向排列的搭建步骤>\n${flowSequence}\n</按连接方向排列的搭建步骤>\n\n<节点与连线数据>\n${graphContext}\n</节点与连线数据>\n\n<用户拖放的页面草稿>\n${pageDraft}\n</用户拖放的页面草稿>\n\n请在尊重需求、节点顺序和现有草稿的基础上，完成一份完整、具体、响应式的中文网页。`;
   try {
-    const system = `${makeDesignSystem()}\n\n额外要求：这是“可视化搭建”的一键生成任务，优先尊重用户已连接的节点顺序和拖放组件，补齐合理的网页内容与细节；不要输出解释，只输出完整 HTML 文档。`;
+    const system = `你是栖构的网页搭建助手，面向不写代码的创作者。把需求转成完成度高、可读、可继续迭代的网页；不要展示内部推理。\n\n工作原则：\n1. 先识别页面目标、受众和最重要的行动，再安排信息层级。\n2. 把用户连线代表的先后顺序作为网页结构依据；节点中的文字和组件草稿是用户意图，优先保留。出现分支时以明确连接为准，避免丢掉任一用户指定内容。\n3. 对缺失的次要细节作克制、合理的补全，不编造具体地址、价格、资质或统计数字。避免通用占位文案、重复卡片和无目的装饰。\n4. 默认采用栖构官网的暖白、炭黑与橄榄绿编辑风格，简洁克制并留白清楚；只有用户明确要求其他风格时才改变方向。\n5. 使用语义结构和简体中文，兼顾窄屏布局、文字对比度、可读字号及清晰的交互焦点。\n\n输出约定：只输出一个完整、可独立预览的 HTML 文档，含 viewport 与内嵌 CSS。禁止 JavaScript、script、事件属性、表单、iframe、外部图片/字体/脚本或其他远程依赖；使用 HTML/CSS、内联 SVG、渐变和系统字体。不要输出解释、Markdown 或围栏。`;
     const content = await requestValidated(
       (attempt, error, previous) => [{ role: 'system', content: system }, { role: 'user', content: attempt === 1 ? userPrompt : `${userPrompt}\n\n上一轮输出未通过安全或格式校验：${error}\n上一轮内容：\n${previous.slice(0, 12000)}\n请修正后只输出完整静态 HTML。` }],
       validateAndSanitizeDesign,
@@ -470,7 +479,7 @@ async function generateFromWorkflow(payload) {
     const plan = {
       title: brief.replace(/\s+/g, ' ').slice(0, 80) || '可视化网页',
       summary: brief.slice(0, 1200),
-      palette: [{ name: '栖构紫', hex: '#6D5CE8' }, { name: '柔和背景', hex: '#F6F7FB' }, { name: '清新点缀', hex: '#DFF7EE' }],
+      palette: [{ name: '炭黑', hex: '#20221E' }, { name: '暖白', hex: '#F7F7F2' }, { name: '橄榄绿', hex: '#717958' }],
       font: '系统中文无衬线字体，优先保证清晰易读。',
       layout: `遵循可视化流程与组件草稿：${nodes.join(' → ') || '需求、页面区块、网页组件、生成预览'}。`,
       elements: [...new Set([...nodes, '响应式网页布局', '清晰的行动入口'])].slice(0, 16),
@@ -488,12 +497,13 @@ async function generateFromWorkflow(payload) {
     if (state.project.versions.length > MAX_VERSIONS) state.project.versions.splice(0, state.project.versions.length - MAX_VERSIONS);
     state.project.currentVersion = state.project.versions.length - 1;
     persistCurrentProject();
-    showProjectVersion(state.project, state.project.currentVersion);
     elements.proposalPanel.classList.add('hidden');
     elements.revisionBar.classList.remove('hidden');
     elements.exportBar.classList.remove('hidden');
     elements.revisionPrompt.value = '';
     showWorkspaceView();
+    if (content.kind === 'html') await playBuildPreview(content.html);
+    showProjectVersion(state.project, state.project.currentVersion);
     toast('网页已生成并保存在本机，可继续修改或导出。', 'success');
   } catch (error) {
     if (error.name !== 'AbortError') throw error;
@@ -525,6 +535,91 @@ function buildPreviewDocument(content, kind) {
     return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'none'"><style>html,body{margin:0;width:100%;height:100%;background:#fff}body{display:grid;place-items:center}svg{max-width:100%;max-height:100%;width:min(100%,800px);height:min(100%,800px)}</style></head><body>${content}</body></html>`;
   }
   return content;
+}
+function makeBuildSequenceDocument(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let targets = [...doc.querySelectorAll('body > header, body > nav, body > section, body > article, body > footer, main > header, main > nav, main > section, main > article, main > footer, body > main > header, body > main > nav, body > main > section, body > main > article, body > main > footer')];
+  if (!targets.length) {
+    const main = doc.querySelector('main');
+    targets = [...(main?.children || doc.body.children)].filter((element) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(element.tagName));
+  }
+  if (targets.length === 1) {
+    const nested = [...targets[0].querySelectorAll('header, section, article, footer')];
+    if (nested.length > 1) targets = nested;
+  }
+  targets = targets.filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+  if (targets.length > 7) targets = [...targets.slice(0, 6), targets.at(-1)];
+  const labels = targets.map((element, index) => {
+    const heading = element.querySelector('h1, h2, h3, [aria-label]')?.textContent || element.getAttribute('aria-label') || '';
+    const text = heading.replace(/\s+/g, ' ').trim();
+    return text ? text.slice(0, 32) : ['页面顶部', '主要内容', '信息区块', '特色内容', '行动入口', '补充信息', '页面结尾'][index] || `页面元素 ${index + 1}`;
+  });
+  if (!targets.length) return { html, labels: [] };
+  const style = doc.createElement('style');
+  const rules = targets.map((element, index) => {
+    element.setAttribute('data-qigou-build-step', String(index + 1));
+    return `[data-qigou-build-step="${index + 1}"]{animation:qigou-build-reveal .46s cubic-bezier(.2,.75,.25,1) ${index * 760}ms both}`;
+  }).join('\n');
+  style.textContent = `@keyframes qigou-build-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}${rules}@media(prefers-reduced-motion:reduce){[data-qigou-build-step]{animation:none!important;opacity:1!important;transform:none!important}}`;
+  doc.head.append(style);
+  return { html: `<!doctype html>\n${doc.documentElement.outerHTML}`, labels };
+}
+function playBuildPreview(html) {
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  elements.emptyPreview.classList.add('hidden');
+  elements.frameWrap.classList.remove('hidden');
+  elements.frameWrap.classList.toggle('mobile-mode', state.viewMode === 'mobile');
+  if (reducedMotion) {
+    elements.previewFrame.srcdoc = html;
+    elements.previewStatus.textContent = '网页已生成 · 已减少动态效果';
+    return Promise.resolve();
+  }
+  const { html: stagedHtml, labels } = makeBuildSequenceDocument(html);
+  if (!labels.length) {
+    elements.previewFrame.srcdoc = html;
+    return Promise.resolve();
+  }
+  const overlay = elements.buildOverlay;
+  const cursor = elements.buildCursor;
+  const frame = elements.previewFrame;
+  const positions = [[18, 27], [70, 32], [40, 53], [77, 62], [24, 74], [61, 77], [46, 39]];
+  overlay.classList.remove('hidden');
+  elements.buildStepLabel.textContent = '准备页面结构…';
+  return new Promise((resolve) => {
+    let index = 0;
+    let intervalId;
+    let timeoutId;
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(intervalId);
+      clearTimeout(timeoutId);
+      frame.onload = null;
+      overlay.classList.add('hidden');
+      cursor.classList.remove('is-clicking');
+      state.buildPreviewSkip = null;
+      resolve();
+    };
+    const showStep = (step) => {
+      if (step >= labels.length) { finish(); return; }
+      const [x, y] = positions[step % positions.length];
+      cursor.style.left = `${x}%`;
+      cursor.style.top = `${y}%`;
+      cursor.classList.remove('is-clicking');
+      void cursor.offsetWidth;
+      cursor.classList.add('is-clicking');
+      elements.buildStepLabel.textContent = `正在添加 ${labels[step]}（${step + 1}/${labels.length}）`;
+      elements.previewStatus.textContent = `正在添加页面元素 ${step + 1}/${labels.length} · ${labels[step]}`;
+    };
+    state.buildPreviewSkip = () => { frame.onload = null; frame.srcdoc = html; finish(); };
+    frame.onload = () => {
+      showStep(0);
+      intervalId = window.setInterval(() => { index += 1; showStep(index); }, 760);
+    };
+    timeoutId = window.setTimeout(() => { frame.onload = null; finish(); }, labels.length * 760 + 1200);
+    frame.srcdoc = stagedHtml;
+  });
 }
 function renderRecent() {
   elements.recentList.replaceChildren();
@@ -788,6 +883,7 @@ function bindEvents() {
   document.querySelectorAll('.prompt-chip').forEach((button) => button.addEventListener('click', () => { elements.brief.value = button.dataset.prompt; elements.brief.dispatchEvent(new Event('input')); }));
   elements.generatePlan.addEventListener('click', generatePlan);
   elements.cancel.addEventListener('click', cancelGeneration);
+  $('skip-build-animation').addEventListener('click', () => state.buildPreviewSkip?.());
   elements.approvePlan.addEventListener('click', () => {
     let plan;
     try { plan = validatePlan(JSON.parse(elements.proposalJson.value)); }
