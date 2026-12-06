@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { claimZhipuRequest, explainProviderApiError, getProviderEndpoint, getZhipuDailyUsage, normalizeZhipuDailyLimit, ZHIPU_API_BASE_URL, ZHIPU_DEFAULT_DAILY_LIMIT, ZHIPU_MODEL_NAME, ZHIPU_DAILY_USAGE_KEY } from '../www/provider-utils.js';
 
 const [app, workflow, html, appStyles, workflowStyles, readme] = await Promise.all([
   readFile(new URL('../www/app.js', import.meta.url), 'utf8'),
@@ -32,6 +33,48 @@ test('网页生成继续直接请求用户选定的服务商，密钥不写入�
   assert.match(app, /window\.desktopBridge\.requestApi/);
   assert.match(app, /SecureStorage\.set\(SECURE_KEY_NAME/);
   assert.match(workflow, /filter\(\(\[key, value\]\) => key !== 'apiKey'/);
+});
+
+test('智谱预设使用官方 OpenAI 兼容路径和 Flash 模型，不额外添加服务端代理', () => {
+  assert.equal(ZHIPU_API_BASE_URL, 'https://open.bigmodel.cn/api/paas/v4/');
+  assert.equal(ZHIPU_MODEL_NAME, 'glm-5.3-flash');
+  assert.equal(getProviderEndpoint({ provider: 'zhipu', baseUrl: ZHIPU_API_BASE_URL }), 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+  assert.equal(getProviderEndpoint({ provider: 'zhipu', baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions' }), 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+  assert.match(app, /claimZhipuRequest\(localStorage, new Date\(\), config\.zhipuDailyLimit\)/);
+  assert.match(app, /fetch\(url, \{ method: 'POST'/);
+  assert.match(app, /const planSystem = `你是栖构的视觉设计策略师/);
+  assert.match(app, /function makeDesignSystem\(\)/);
+});
+
+test('智谱本机每日调用上限最多 30 次，已用完后拒绝并在本地日期变化时重置', () => {
+  const data = new Map();
+  const storage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value)
+  };
+  const today = new Date(2026, 11, 6, 12);
+  const tomorrow = new Date(2026, 11, 7, 0, 1);
+  assert.equal(ZHIPU_DEFAULT_DAILY_LIMIT, 30);
+  assert.equal(normalizeZhipuDailyLimit(99), 30);
+  assert.equal(normalizeZhipuDailyLimit(0), 1);
+  assert.equal(getZhipuDailyUsage(storage, today, 2).count, 0);
+  assert.equal(claimZhipuRequest(storage, today, 2).count, 1);
+  assert.equal(claimZhipuRequest(storage, today, 2).count, 2);
+  assert.throws(() => claimZhipuRequest(storage, today, 2), /已达到本机智谱每日上限/);
+  assert.equal(getZhipuDailyUsage(storage, tomorrow, 2).count, 0);
+  assert.equal(JSON.parse(data.get(ZHIPU_DAILY_USAGE_KEY)).count, 2);
+  assert.throws(() => claimZhipuRequest({ getItem() { throw new Error('storage unavailable'); }, setItem() {} }, today, 30), /storage unavailable/);
+});
+
+test('连接错误映射准确，并且连接测试和自动校验重试都会计入本机调用额度', () => {
+  assert.match(explainProviderApiError(401), /API Key 无效/);
+  assert.match(explainProviderApiError(404), /接口或模型不存在/);
+  assert.match(explainProviderApiError(429), /额度已达到限制/);
+  assert.match(explainProviderApiError(0, 'Failed to fetch'), /CORS/);
+  assert.match(explainProviderApiError(503), /服务暂时异常/);
+  assert.match(app, /function explainApiError\(status, message = ''\)[\s\S]*?explainProviderApiError\(status, message\)/);
+  assert.match(app, /async function testConnection\(\)[\s\S]*?sendToProvider\(config/);
+  assert.match(app, /for \(let attempt = 1; attempt <= 2; attempt \+= 1\)[\s\S]*?sendToProvider\(config/);
 });
 
 test('界面使用暖白/炭黑/橄榄绿，且文档明确提示词为原创', () => {

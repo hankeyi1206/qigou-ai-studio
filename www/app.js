@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { ZHIPU_API_BASE_URL, ZHIPU_DEFAULT_DAILY_LIMIT, ZHIPU_MODEL_NAME, claimZhipuRequest, explainProviderApiError, getProviderEndpoint, getZhipuDailyUsage, normalizeZhipuDailyLimit } from './provider-utils.js';
 import './styles.css';
 
 const CONFIG_KEY = 'qigou.settings.v1';
@@ -16,7 +17,7 @@ const isNative = Capacitor.isNativePlatform();
 const isDesktop = Boolean(window.desktopBridge?.secureKey);
 const state = {
   apiKey: '',
-  apiConfig: { provider: 'openai', customProtocol: 'openai', baseUrl: 'https://api.openai.com/v1', model: '' },
+  apiConfig: { provider: 'openai', customProtocol: 'openai', baseUrl: 'https://api.openai.com/v1', model: '', zhipuDailyLimit: ZHIPU_DEFAULT_DAILY_LIMIT },
   projects: [],
   project: null,
   pendingPlan: null,
@@ -45,6 +46,7 @@ const elements = {
   currentTitle: $('current-title'), settings: $('settings-modal'), settingsMessage: $('settings-message'),
   settingsNote: $('key-storage-note'), provider: $('provider'), customProtocol: $('custom-protocol'),
   customProtocolField: $('custom-protocol-field'), baseUrl: $('base-url'), model: $('model-name'), apiKey: $('api-key'),
+  zhipuUsagePanel: $('zhipu-usage-panel'), zhipuUsageCount: $('zhipu-usage-count'), zhipuDailyLimit: $('zhipu-daily-limit'),
   connectionBadge: $('connection-badge'), workspaceView: $('workspace-view'), historyView: $('history-view'),
   historyGrid: $('history-grid'), historyEmpty: $('history-empty'), workflowView: $('workflow-view'), toast: $('toast-region')
 };
@@ -53,12 +55,13 @@ function getStoredConfig() {
   try {
     const parsed = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
     return {
-      provider: ['openai', 'anthropic', 'custom'].includes(parsed.provider) ? parsed.provider : 'openai',
+      provider: ['openai', 'anthropic', 'zhipu', 'custom'].includes(parsed.provider) ? parsed.provider : 'openai',
       customProtocol: parsed.customProtocol === 'anthropic' ? 'anthropic' : 'openai',
       baseUrl: typeof parsed.baseUrl === 'string' ? parsed.baseUrl : 'https://api.openai.com/v1',
-      model: typeof parsed.model === 'string' ? parsed.model : ''
+      model: typeof parsed.model === 'string' ? parsed.model : '',
+      zhipuDailyLimit: normalizeZhipuDailyLimit(parsed.zhipuDailyLimit)
     };
-  } catch { return { provider: 'openai', customProtocol: 'openai', baseUrl: 'https://api.openai.com/v1', model: '' }; }
+  } catch { return { provider: 'openai', customProtocol: 'openai', baseUrl: 'https://api.openai.com/v1', model: '', zhipuDailyLimit: ZHIPU_DEFAULT_DAILY_LIMIT }; }
 }
 function readProjects() {
   try {
@@ -138,7 +141,24 @@ function renderConnectionBadge() {
   elements.connectionBadge.classList.toggle('connected', connected);
   elements.connectionBadge.innerHTML = connected ? '<i></i> AI 已就绪' : '<i></i> 未配置 AI';
 }
+function renderZhipuUsage(limit = state.apiConfig.zhipuDailyLimit) {
+  if (!elements.zhipuUsagePanel) return;
+  const visible = elements.provider.value === 'zhipu';
+  elements.zhipuUsagePanel.classList.toggle('hidden', !visible);
+  if (!visible) return;
+  const normalizedLimit = normalizeZhipuDailyLimit(limit);
+  elements.zhipuDailyLimit.value = String(normalizedLimit);
+  try {
+    const usage = getZhipuDailyUsage(localStorage, new Date(), normalizedLimit);
+    elements.zhipuUsageCount.textContent = `${usage.count} / ${usage.limit} 次`;
+    elements.zhipuUsagePanel.classList.toggle('at-limit', usage.count >= usage.limit);
+  } catch {
+    elements.zhipuUsageCount.textContent = '计数不可读取';
+    elements.zhipuUsagePanel.classList.add('at-limit');
+  }
+}
 function getProtocol(config = state.apiConfig) {
+  if (config.provider === 'zhipu') return 'openai';
   return config.provider === 'custom' ? config.customProtocol : config.provider;
 }
 function effectiveConfigFromForm() {
@@ -147,34 +167,17 @@ function effectiveConfigFromForm() {
     customProtocol: elements.customProtocol.value,
     baseUrl: elements.baseUrl.value.trim(),
     model: elements.model.value.trim(),
+    zhipuDailyLimit: normalizeZhipuDailyLimit(elements.zhipuDailyLimit.value),
     apiKey: elements.apiKey.value.trim() || state.apiKey
   };
 }
 function endpointFor(config) {
-  const protocol = getProtocol(config);
   const base = config.baseUrl.trim().replace(/\/+$/, '');
   if (!/^https?:\/\//i.test(base)) throw new Error('Base URL 必须以 http:// 或 https:// 开头。生产环境建议使用 HTTPS。');
-  if (protocol === 'anthropic') {
-    if (/\/v1\/messages$/i.test(base)) return base;
-    if (/\/v1$/i.test(base)) return `${base}/messages`;
-    return `${base}/v1/messages`;
-  }
-  if (/\/chat\/completions$/i.test(base)) return base;
-  if (/\/v1$/i.test(base)) return `${base}/chat/completions`;
-  return `${base}/v1/chat/completions`;
+  return getProviderEndpoint(config);
 }
 function explainApiError(status, message = '') {
-  const lower = String(message).toLowerCase();
-  if (/cors|cross-origin|failed to fetch|networkerror|load failed/.test(lower)) return '连接失败：网络不可达或服务商未允许浏览器/移动 WebView 跨域请求（CORS）。请检查网络与 Base URL，或使用 Electron 桌面端本机直连通道测试。';
-  if (status === 401) return 'API Key 无效或已过期，请检查密钥并重新保存。';
-  if (status === 402 || /insufficient_quota|billing|balance|credit balance|quota exceeded/.test(lower)) return '服务商账户余额不足或额度已用完，请检查账户账单与用量。';
-  if (status === 403) return '请求被拒绝：请检查模型权限、账户权限或服务商的区域限制。';
-  if (status === 404) return '接口或模型不存在，请核对 Base URL、接口格式和模型名称。';
-  if (status === 408 || /timeout|timed out/.test(lower)) return '请求超时，请重试或检查网络状况。';
-  if (status === 429) return '请求过于频繁或服务商额度已达到限制，请稍后重试并检查用量。';
-  if (status >= 500) return `AI 服务暂时异常（${status}），请稍后重试。`;
-  if (message) return `AI 服务返回错误：${message.slice(0, 260)}`;
-  return '连接失败，请检查 API 配置与网络后重试。';
+  return explainProviderApiError(status, message);
 }
 async function sendToProvider(config, messages, signal, maxTokens = 2400) {
   if (!config.apiKey) throw new Error('请先填写 API Key。');
@@ -198,6 +201,10 @@ async function sendToProvider(config, messages, signal, maxTokens = 2400) {
   signal?.addEventListener('abort', abortFromCaller, { once: true });
   const timeout = window.setTimeout(() => controller.abort('timeout'), 90000);
   try {
+    if (config.provider === 'zhipu') {
+      claimZhipuRequest(localStorage, new Date(), config.zhipuDailyLimit);
+      renderZhipuUsage(config.zhipuDailyLimit);
+    }
     let response;
     try {
       if (isDesktop) {
@@ -749,10 +756,12 @@ function openSettings() {
   elements.customProtocol.value = state.apiConfig.customProtocol;
   elements.baseUrl.value = state.apiConfig.baseUrl;
   elements.model.value = state.apiConfig.model;
+  elements.zhipuDailyLimit.value = String(normalizeZhipuDailyLimit(state.apiConfig.zhipuDailyLimit));
   elements.apiKey.value = '';
   elements.apiKey.type = 'password';
   $('toggle-key').textContent = '显示';
   elements.customProtocolField.classList.toggle('hidden', state.apiConfig.provider !== 'custom');
+  renderZhipuUsage(state.apiConfig.zhipuDailyLimit);
   clearSettingsMessage();
   updateKeyStorageNote();
   elements.settings.classList.remove('hidden');
@@ -781,8 +790,9 @@ async function saveSettingsFromForm() {
   const newKey = elements.apiKey.value.trim();
   try {
     if (newKey) await persistSecret(newKey);
-    state.apiConfig = { provider: config.provider, customProtocol: config.customProtocol, baseUrl: config.baseUrl, model: config.model };
+    state.apiConfig = { provider: config.provider, customProtocol: config.customProtocol, baseUrl: config.baseUrl, model: config.model, zhipuDailyLimit: config.zhipuDailyLimit };
     saveConfig();
+    renderZhipuUsage(config.zhipuDailyLimit);
     elements.apiKey.value = '';
     clearSettingsMessage();
     updateKeyStorageNote();
@@ -922,14 +932,25 @@ function bindEvents() {
     try { await deleteSecret(); setSettingsMessage('已从本机安全存储删除 API Key。', 'success'); }
     catch (error) { setSettingsMessage(error.message || '删除 Key 失败。', 'error'); }
   });
+  elements.zhipuDailyLimit.addEventListener('change', () => {
+    elements.zhipuDailyLimit.value = String(normalizeZhipuDailyLimit(elements.zhipuDailyLimit.value));
+    renderZhipuUsage(elements.zhipuDailyLimit.value);
+  });
   elements.provider.addEventListener('change', () => {
     const custom = elements.provider.value === 'custom';
     elements.customProtocolField.classList.toggle('hidden', !custom);
-    const knownDefaults = ['', 'https://api.openai.com/v1', 'https://api.anthropic.com'];
-    if (!custom && knownDefaults.includes(elements.baseUrl.value.trim())) elements.baseUrl.value = elements.provider.value === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1';
+    const knownDefaults = ['', 'https://api.openai.com/v1', 'https://api.anthropic.com', ZHIPU_API_BASE_URL.replace(/\/$/, '')];
+    if (elements.provider.value === 'zhipu') {
+      elements.baseUrl.value = ZHIPU_API_BASE_URL;
+      elements.model.value = ZHIPU_MODEL_NAME;
+    } else {
+      if (!custom && knownDefaults.includes(elements.baseUrl.value.trim())) elements.baseUrl.value = elements.provider.value === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1';
+      if (elements.model.value === ZHIPU_MODEL_NAME) elements.model.value = '';
+    }
+    renderZhipuUsage(elements.zhipuDailyLimit.value);
   });
   elements.customProtocol.addEventListener('change', () => {
-    const knownDefaults = ['', 'https://api.openai.com/v1', 'https://api.anthropic.com'];
+    const knownDefaults = ['', 'https://api.openai.com/v1', 'https://api.anthropic.com', ZHIPU_API_BASE_URL.replace(/\/$/, '')];
     if (elements.provider.value === 'custom' && knownDefaults.includes(elements.baseUrl.value.trim())) elements.baseUrl.value = elements.customProtocol.value === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1';
   });
   $('new-project').addEventListener('click', newProject); $('history-new').addEventListener('click', newProject);

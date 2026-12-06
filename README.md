@@ -4,7 +4,7 @@
 
 ## 功能
 
-- OpenAI 兼容、Anthropic、自定义接口配置；连接测试和中文错误提示。
+- OpenAI 兼容、Anthropic、智谱 BigModel 与自定义接口配置；连接测试和中文错误提示。
 - AI 先产出可编辑的 JSON 设计方案，确认后才生成 HTML 或 SVG 设计稿。
 - 桌面/手机预览，自然语言续改、版本历史与回退。
 - 导出 HTML、SVG、PNG；Capacitor 原生端通过系统分享面板分享文件。
@@ -66,15 +66,20 @@ npm run build:ios       # macOS 上编译 iOS 模拟器 Debug 工程；IPA 使�
 ## 配置 API
 
 1. 打开侧栏“API 与安全设置”；移动端点右上角齿轮按钮。
-2. 选择 OpenAI 兼容格式、Anthropic 格式或自定义；自定义接口可选 OpenAI 兼容/Anthropic 协议。
+2. 选择 OpenAI 兼容格式、Anthropic 格式、智谱 BigModel 或自定义；选择智谱后会预填官方兼容接口与 `glm-5.3-flash` 模型，可按套餐调整模型名称。
 3. 填写 Base URL、模型名称和 API Key，点“测试连接”，再保存。
 4. Key 输入框默认掩码。桌面/移动原生端写入系统安全存储；网页开发模式关闭页面后 Key 会丢失，需要重新输入。
+
+智谱预设使用官方 OpenAI 兼容 Base URL `https://open.bigmodel.cn/api/paas/v4/`，由应用直接请求 `/chat/completions`。设置页提供默认 30 次/日的本机计数保护，可调低至 1–30 次；连接测试、正常生成和格式校验重试都会计入。该计数仅存于当前设备，不能替代智谱账户实际套餐额度；官方账户用量和套餐规则为准。本机上限不会触发付费回退或自动充值。此预设面向模型标准 API（普通资源包）；智谱官方说明，标准 API、个人套餐和团队套餐新建的 API Key 不互通，GLM Coding Plan 另用专属端点，因此请确认 Key 类型与套餐相符，避免误用资源或产生意外费用：[API Key 分类说明](https://docs.bigmodel.cn/cn/coding-plan/notice/api-key-management)、[Coding Plan 快速开始](https://docs.bigmodel.cn/cn/coding-plan/quick-start)。
 
 常见 Base URL：
 
 - OpenAI 兼容：`https://api.openai.com/v1`（也可填兼容服务商提供的 Base URL）
+- 智谱 BigModel：`https://open.bigmodel.cn/api/paas/v4/`，默认模型 `glm-5.3-flash`
 - Anthropic：`https://api.anthropic.com`
 - 自定义：按服务商文档选择协议并填写 HTTPS Base URL。
+
+智谱官方参考：[OpenAI API 兼容接入](https://docs.bigmodel.cn/cn/guide/develop/openai/introduction.md)、[HTTP API 地址与调用示例](https://docs.bigmodel.cn/cn/guide/develop/http/introduction.md)、[GLM-5.3-Flash 模型说明](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash.md)。
 
 浏览器开发与 Capacitor WebView 可能受服务商跨域（CORS）策略限制；这不是密钥错误。Electron 桌面端通过应用自身受限的主进程 HTTPS 通道直接连接配置的服务商，不经过第三方代理；浏览器和移动 WebView 则由 WebView 直接请求，需服务商允许对应来源。Electron 通道禁止跨域重定向，仅允许 HTTPS（本机回环地址除外）。
 
