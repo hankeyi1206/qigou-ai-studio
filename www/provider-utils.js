@@ -1,5 +1,5 @@
 export const ZHIPU_API_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4/';
-export const ZHIPU_MODEL_NAME = 'glm-5.3-flash';
+export const ZHIPU_MODEL_NAME = 'glm-4.7-flash';
 export const ZHIPU_DAILY_USAGE_KEY = 'qigou.zhipu-usage.v1';
 export const ZHIPU_DEFAULT_DAILY_LIMIT = 30;
 export const ZHIPU_MAX_DAILY_LIMIT = 30;
