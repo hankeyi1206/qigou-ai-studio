@@ -37,7 +37,7 @@ test('网页生成继续直接请求用户选定的服务商，密钥不写入�
 
 test('智谱预设使用官方 OpenAI 兼容路径和 Flash 模型，不额外添加服务端代理', () => {
   assert.equal(ZHIPU_API_BASE_URL, 'https://open.bigmodel.cn/api/paas/v4/');
-  assert.equal(ZHIPU_MODEL_NAME, 'glm-5.3-flash');
+  assert.equal(ZHIPU_MODEL_NAME, 'glm-4.7-flash');
   assert.equal(getProviderEndpoint({ provider: 'zhipu', baseUrl: ZHIPU_API_BASE_URL }), 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
   assert.equal(getProviderEndpoint({ provider: 'zhipu', baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions' }), 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
   assert.match(app, /claimZhipuRequest\(localStorage, new Date\(\), config\.zhipuDailyLimit\)/);
